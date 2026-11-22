@@ -10,6 +10,7 @@
 #include "Item.h"
 #include "Map.h"
 #include "Enemy.h"
+#include "pugixml.hpp"
 
 Scene::Scene() : Module()
 {
@@ -26,6 +27,7 @@ bool Scene::Awake()
 	LOG("Loading Scene");
 	bool ret = true;
 
+	// L15: TODO 2: Remove the calls to instantiate the entities: they now come from the map
 	// L04: TODO 3a: Instantiate the player through the entity manager
 	player = std::dynamic_pointer_cast<Player>(Engine::GetInstance().entityManager->CreateEntity(EntityType::PLAYER));
 
@@ -34,6 +36,7 @@ bool Scene::Awake()
 
 	// L08: TODO 4: Create an item through the entity manager
 	std::shared_ptr<Item> item = std::dynamic_pointer_cast<Item>(Engine::GetInstance().entityManager->CreateEntity(EntityType::ITEM));
+	item->SetParameters(Engine::GetInstance().entityManager->configParameters.child("item"));
 	item->position = Vector2D(150, 200);
 
 	return ret;
@@ -47,6 +50,7 @@ bool Scene::Start()
 	// L06: TODO 7: Load the map through the map module
 	Engine::GetInstance().map->Load("Assets/Maps/", "MapTemplate.tmx");
 
+	// L15: TODO 2: Remove the calls to instantiate the entity and call CreateEntitiesFromMap()
 	// L11
 	enemy = std::dynamic_pointer_cast<Enemy>(Engine::GetInstance().entityManager->CreateEntity(EntityType::ENEMY));
 	enemy->SetParameters(Engine::GetInstance().entityManager->configParameters.child("enemy"));
@@ -90,6 +94,10 @@ bool Scene::PostUpdate()
 {
 	bool ret = true;
 
+	// L15: TODO 3: F5 saves the game
+
+	// L15: TODO 4: F6 loads the game
+
 	if(Engine::GetInstance().input->GetKey(SDL_SCANCODE_ESCAPE) == KEY_DOWN)
 		ret = false;
 
@@ -107,6 +115,32 @@ bool Scene::CleanUp()
 // L11 Return the player position
 Vector2D Scene::GetPlayerPosition()
 {
+	std::shared_ptr<Entity> entity = Engine::GetInstance().entityManager->GetEntity(EntityType::PLAYER);
+	std::shared_ptr<Player> player = std::dynamic_pointer_cast<Player>(entity);
 	if (player == nullptr) return Vector2D(0, 0);
 	return player->GetPosition();
+}
+
+// L15: TODO 2: Create an entity of the class
+std::shared_ptr<Entity> Scene::CreateEntity(const std::string& className, float x, float y) {
+
+	return nullptr;
+}
+
+// L15: TODO 2: Create every entity listed in the map's "Entities" object layer.
+void Scene::CreateEntitiesFromMap()
+{
+
+}
+
+// L15: TODO 3: Write the state of the game to savegame.xml
+void Scene::SaveState()
+{
+
+}
+
+// L15: TODO 4: Load the entities from savegame.xml
+void Scene::LoadState()
+{
+
 }

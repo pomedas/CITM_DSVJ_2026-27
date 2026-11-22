@@ -34,6 +34,10 @@
 			<movement speed="2.0"/>
 			<frame width="32" height="32"/>
 		</enemy>
+		<!-- L15: the item's texture -->
+		<item>
+			<texture path="Assets/Textures/goldCoin.png"/>
+		</item>
 	</entitymanager>
 
 </config>

@@ -85,6 +85,27 @@ void EntityManager::AddEntity(std::shared_ptr<Entity> entity)
 	if (entity != nullptr) pending.push_back(entity);
 }
 
+// L15: Clean up and remove every entity, live and pending
+void EntityManager::DestroyAll()
+{
+	for (const auto& entity : entities) entity->CleanUp();
+	for (const auto& entity : pending) entity->CleanUp();
+
+	entities.clear();
+	pending.clear();
+}
+
+// L15: First entity of this type, or nullptr if there is none
+std::shared_ptr<Entity> EntityManager::GetEntity(EntityType type)
+{
+	for (const auto& entity : entities)
+	{
+		if (entity->type == type) return entity;
+	}
+
+	return nullptr;
+}
+
 void EntityManager::InitialisePending()
 {
 	if (pending.empty()) return;

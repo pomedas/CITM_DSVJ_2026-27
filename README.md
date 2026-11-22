@@ -1,161 +1,144 @@
-# L13 — Pathfinding: A\* (Solution)
+# L15 — Load and Save Game State
 
 **Video Game Development (804237 DESVJ) · CITM UPC**
 
-The completed version of `L13_Pathfinding_AStar`. Builds on
-`L12_Pathfinding_Dijkstra_Solution`. All four TODOs are filled in: three
-distance heuristics, `PropagateAStar()`, the keys that run it, and left click to
-move the enemy.
+Builds on `L13_Pathfinding_AStar_Solution` (L14 is a work session and has no
+branch). Today the game learns to remember: **F5** writes the state of the world
+to a file and **F6** rebuilds the world from it. Check
+`L15_Load_Save_Solution` once you're done, or if you get stuck.
 
 ## The idea
 
-Dijkstra sorts the frontier by `g`, the real cost of reaching a tile, and so
-spreads in every direction — it has no idea where the player is. A\* sorts it by
+Two files describe the world, and each has one job:
 
-```
-f = g + h
-```
+> **The map owns the cast. The save owns the state.**
 
-where `h` is a **heuristic**: a guess at the cost from that tile to the
-destination, made without searching. A tile that is expensive to reach but close
-to the player is now expanded before a cheap tile pointing the wrong way.
-
-Everything else is unchanged: same `visited`, `breadcrumbs`, `costSoFar` and
-`ComputePath()`. One number in the push is different.
-
-| | Frontier ordered by |
+| | Where the entities come from |
 |---|---|
-| **BFS** | insertion order (FIFO) |
-| **Dijkstra** | `g` — cost so far |
-| **A\*** | `f = g + h` — cost so far plus estimate of what is left |
+| **New game** | the map's `Entities` object layer (Tiled) |
+| **Load** | `savegame.xml` — the old world is destroyed first |
 
-| | Formula | Movement it assumes |
-|---|---|---|
-| **Manhattan** | \|x₁−x₂\| + \|y₁−y₂\| | four directions, no diagonals — what this game does |
-| **Euclidean** | √((x₁−x₂)² + (y₁−y₂)²) | straight line, diagonals allowed |
-| **Squared** | (x₁−x₂)² + (y₁−y₂)² | Euclidean without the square root |
+Both paths end in the **same function**, `Scene::CreateEntity(className, x, y)`.
+There is no separate "load" way of building an entity, so a loaded game cannot
+behave differently from a new one.
+
+Three consequences worth noticing:
+
+- **The save only lists what exists.** A dead enemy is simply absent from
+  the file, and a collected item too. There are no entity ids and no "alive"
+  flags to keep in sync.
+- **`Map` parses, it does not create.** It reads the object layer into plain
+  structs (`ObjectGroup`, `MapObject`) and hands them to whoever asks. The
+  `Scene` decides what the objects mean.
+- **`position` is the centre of the body.** `Draw()` already assumed it. The
+  entities used to create their body at `position + half the sprite`, so a saved
+  position came back half a sprite lower and to the right every time. They now
+  create the body at `position`, and a save/load round trip returns exactly
+  where you were.
+
+This is what `savegame.xml` looks like when you are done:
+
+```xml
+<savegame>
+    <scene map="MapTemplate.tmx"/>
+    <entities>
+        <entity class="Player" x="612" y="352"/>
+        <entity class="Enemy" x="1024" y="416"/>
+    </entities>
+</savegame>
+```
 
 | Key | What it does |
 |---|---|
-| **R** | reset all three searches to the enemy's current tile |
-| **J** / **Shift + J** | one BFS expansion / expand continuously |
-| **K** / **Shift + K** | one Dijkstra expansion / expand continuously |
-| **B** / **Shift + B** | A\* with Manhattan |
-| **N** / **Shift + N** | A\* with Euclidean |
-| **M** / **Shift + M** | A\* with Squared |
-| **Left click** | move the enemy to that tile and restart the search there |
+| **F5** | save the game to `savegame.xml` |
+| **F6** | load the game from `savegame.xml` |
+| **R**, **J**, **K**, **B**, **N**, **M**, **Left click** | the L13 pathfinding keys, unchanged |
+| **Esc** | quit |
 
-All three searches share `visited`, `breadcrumbs`, `costSoFar` and `pathTiles`,
-so run **one search per reset**: press **R** before switching between J, K, B,
-N and M.
+`savegame.xml` is written to the **working directory**, next to where the game
+runs, not into `Assets`. It is in `.gitignore`, so it never gets committed.
+Pressing **F6** with no file just logs that there is no saved game and changes
+nothing.
 
 ## What each TODO does
 
-| Marker | File | Answer |
+| Marker | File | What you write |
 |---|---|---|
-| `L13: TODO 1` | `Vector2D.h` / `Vector2D.cpp` | `distanceManhattan()`, `distanceEuclidean()` and `distanceSquared()` — `std::abs` + `std::abs`, `std::sqrt(std::pow(...))`, and the same without the root |
-| `L13: TODO 2` | `Pathfinding.cpp` `PropagateAStar()` | `PropagateDijkstra()` copied, reading and pushing `frontierAStar`, with `h` from a `switch` on the heuristic and `f = g + h` as the priority |
-| `L13: TODO 3` | `Enemy.cpp` `PerformPathfinding()` | Six blocks: B / N / M for one expansion, each with its `Shift` variant, calling `PropagateAStar()` with `MANHATTAN`, `EUCLIDEAN` and `SQUARED` |
-| `L13: TODO 4` | `Enemy.cpp` `PerformPathfinding()` | Left click → `WorldToMap()` on the unscaled mouse position → `SetPosition()` on that tile → `ResetPath()` |
+| `L15: TODO 2` | `Scene.cpp` `Awake()` / `Start()`, `Scene.h`, `Player.cpp` `Awake()` | Remove the hardcoded spawns: the player and item in `Awake()`, the enemy in `Start()`, the `player` and `enemy` members, and the position line in `Player::Awake()`. Call `CreateEntitiesFromMap()` from `Start()` right after the map is loaded |
+| `L15: TODO 2` | `Scene.cpp` `CreateEntity()` | Turn a class name into an entity: pick the `EntityType` and the config node (`"player"`, `"item"`, `"enemy"`), create it, call `SetParameters()` and set its `position`. Unknown name: log it and return `nullptr` |
+| `L15: TODO 2` | `Scene.cpp` `CreateEntitiesFromMap()` | Get the `"Entities"` object group from `Map` and call `CreateEntity()` for each object |
+| `L15: TODO 2` | `Assets/Maps/MapTemplate.tmx` (in **Tiled**) | Add an object layer named `Entities` with three **point** objects whose class is `Player`, `Item` and `Enemy`, at the positions the code used to hardcode: Player (300, 300), Item (150, 200), Enemy (700, 500) |
+| `L15: TODO 3` | `Scene.cpp` `SaveState()` and `PostUpdate()` | Build a `pugi::xml_document`, write the map name and one `<entity>` per **active** entity, save it, and call it when **F5** is pressed |
+| `L15: TODO 4` | `Scene.cpp` `LoadState()` and `PostUpdate()` | Load `savegame.xml` (bail out if it fails), `DestroyAll()`, create an entity for each `<entity>`, and call it when **F6** is pressed |
 
-Given, not written by students: the `ASTAR_HEURISTICS` enum and `frontierAStar`
-in `Pathfinding.h`, and the lines that clear and seed `frontierAStar` in
-`ResetPath()` and draw it in `DrawPath()`.
+Do them in order **2 → 3 → 4**. After TODO 2 the game must look exactly as it did
+before: if the player, the coin and the enemy are not where they were, fix that
+before you start saving.
 
-## A\* in one block
+Given, not a TODO — read them:
 
-```cpp
-// the movement cost from the start point to the current tile
-int g = costSoFar[frontierTile] + MovementCost(neighbor);
+- `Map.h` / `Map.cpp`: `MapObject`, `ObjectGroup` and `GetObjectGroup()`.
+- `EntityManager`: `DestroyAll()` (cleans up every entity, live and pending) and
+  `GetEntity(type)`.
+- `Scene::GetPlayerPosition()` now asks `GetEntity()` for the player, because the
+  `Scene` will no longer keep a pointer to it.
+- `config.xml` has an `<item>` section and `Item::Start()` reads its texture from
+  it, like the player and the enemy.
+- `Enemy::CleanUp()` now releases its physics body, like `Player::CleanUp()` and
+  `Item::CleanUp()`.
 
-// the estimated movement cost from the current tile to the destination point
-int h = 0;
-switch (heuristic) { /* Manhattan, Euclidean or Squared to playerPosTile */ }
+## Why `DestroyAll()` and not just `clear()`
 
-// A* priority function
-int f = g + h;
+An entity owns things outside itself: a physics body in Box2D and a texture in
+VRAM. Clearing the list drops the `shared_ptr`s but never calls `CleanUp()`, so
+those would leak — and the body would still hold a pointer to an entity that no
+longer exists, which crashes on the next contact.
 
-if (!visited[neighbor] || g < costSoFar[neighbor]) {
-    visited[neighbor]     = true;
-    costSoFar[neighbor]   = g;
-    breadcrumbs[neighbor] = frontierTile;
-    frontierAStar.push({ f, neighbor });
-}
-```
+That is also why `Enemy::CleanUp()` had to be fixed first. Before today it freed
+the texture but forgot the body, and nobody noticed because nothing ever
+destroyed an enemy. `DestroyAll()` does.
 
-Two things to point at:
+## Why a loaded entity appears one frame late
 
-- **`costSoFar` stores `g`, the queue is ordered by `f`.** `costSoFar` is what
-  the next expansion builds on; `f` is only a sorting key. Storing `f` there
-  makes every later `g` wrong, and the search still runs and still draws a
-  path — it just stops being correct.
-- **The comparison test is on `g`, not `f`.** "Is this a cheaper way in?" is a
-  question about real cost. Two routes to the same tile share the same `h`, so
-  comparing `f` would give the same answer here, but it stops being true the
-  moment the destination moves mid-search.
+`CreateEntity()` does not initialise the entity: it waits in the
+`EntityManager`'s pending queue until the next `Update()`, which calls `Awake()`
+and then `Start()` on everything in the queue. `LoadState()` runs in
+`PostUpdate()`, so the new world shows up on the next frame.
 
-## The heuristic has to speak the same language as the cost
-
-`g` is in movement cost: 1 per ordinary tile, `highCost = 5` on the gid-50 band.
-`h` must be in those same units or adding them is meaningless. Manhattan returns
-a number of tiles and the cheapest tile costs 1, so it never promises less than
-the truth.
-
-A heuristic that never overestimates is **admissible**, and A\* only guarantees
-the shortest path when the heuristic is admissible. Manhattan and Euclidean are.
-**Squared is not**, and not by a little: its error grows with the square of the
-distance, so ten tiles away it claims 100 against a real cost of about 10. `h`
-then swamps `g` entirely and A\* becomes "always run at the player" — very few
-tiles expanded, and a path that can be worse than the one Dijkstra returns.
-
-That is the demo: **R**, **Shift + K** (Dijkstra floods), **R**, **Shift + B**
-(A\* leans towards the player, same path), **R**, **Shift + M** (A\* barely
-looks around, and the route is not always the good one).
-
-## Moving the enemy with the mouse
-
-`Input::GetMousePosition()` already divides by the window scale, and
-`Render::DrawTexture()` draws at `x * scale + camera.x`, so the camera offset
-has to be unscaled before it can be subtracted:
-
-```cpp
-mouseX - Engine::GetInstance().render->camera.x / scale
-```
-
-The click is ignored unless `IsWalkable()` accepts the tile, so the enemy cannot
-be dropped into a wall or off the map — which would trip the guard in
-`ResetPath()` and leave the search with an empty frontier.
+The same queue is why `CreateEntity()` can set `position` **after** creating the
+entity: `Start()` has not run yet, so it builds the physics body at the position
+you gave it.
 
 ## Build
 
-Open `PlatformGame.sln`, select **x64**, build and run. Press **R**, then hold
-**Shift + B**: the search fans out towards the player instead of in all
-directions and stops with an **X** along the route. Click somewhere else on the
-map to move the enemy and try again from there.
+Open `PlatformGame.sln`, select **x64**, build and run. Once the three TODOs are
+done:
+
+1. Move the player somewhere new and press **F5**. Open `savegame.xml` next to
+   the executable and look at it.
+2. Move the player again and press **F6**. It must return to where you saved.
+3. Press **F5**, **F6**, **F6**, **F6**. Nothing may move: that is the round trip.
+4. Delete `savegame.xml` and press **F6**. The log says there is no saved game.
 
 ## Read the code
 
-`PropagateAStar()` next to `PropagateDijkstra()` — the diff between the two
-functions is the point of the lecture. Then the three distance functions at the
-end of `Vector2D.cpp`.
+`Map::Load()`, the new `objectgroup` loop right after the layers: it walks the
+object layer exactly the way the tile layers are walked. Then
+`EntityManager::DestroyAll()`.
 
 ## Homework
 
-- Compare this branch against `L13_Pathfinding_AStar` — the diff should be the
-  four TODO bodies and nothing else.
-- Count roughly how many tiles BFS, Dijkstra and A\*-Manhattan expand between
-  the same two points. Which is fastest, and which guarantees the cheapest path?
-- Multiply `h` by 10 and press **B** again. What happens to the shape of the
-  expansion, and to the path?
-- Set `h = 0` for every tile. Which algorithm have you just written?
-- The enemy still does not move. What would it need from `pathTiles` to walk the
-  route? (That is L14.)
+- Add a **second enemy** in Tiled without touching any C++. Does it show up on a
+  new game? Does it survive F5 → F6?
+- Misspell the class of one object in Tiled (`Enmy`). What happens, and where do
+  you read it?
+- The save has a `<scene map="..."/>` node, but nothing reads it yet. What would
+  loading do wrong if a save from another map were loaded?
+- Right now only the position is saved. What else would a player expect to come
+  back after a load? (Assignment 3 asks for more.)
+- Why is the `Map` not allowed to create the entities itself?
 
 ## Reference
 
-- Red Blob Games, *Introduction to A\** —
-  <https://www.redblobgames.com/pathfinding/a-star/introduction.html>
-- Red Blob Games, *Heuristics* —
-  <http://theory.stanford.edu/~amitp/GameProgramming/Heuristics.html>
-- A1 spec: "Pathfinding — enemies use a pathfinding algorithm to reach the
-  player"
+- pugixml manual — <https://pugixml.org/docs/manual.html>
+- Tiled manual, *Objects* — <https://doc.mapeditor.org/en/stable/manual/objects/>

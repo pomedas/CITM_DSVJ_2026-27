@@ -17,11 +17,12 @@ bool Item::Awake() {
 }
 
 bool Item::Start() {
-	texture = Engine::GetInstance().textures->Load("Assets/Textures/goldCoin.png");
+	// L15: The texture path comes from the <item> section of config.xml
+	texture = Engine::GetInstance().textures->Load(parameters.child("texture").attribute("path").as_string());
 	Engine::GetInstance().textures->GetSize(texture, texW, texH);
 
 	// L08: TODO 4: Add a physics to an item - initialize the physics body
-	pbody = Engine::GetInstance().physics->CreateCircle((int)position.getX() + texW / 2, (int)position.getY() + texH / 2, texW / 2, bodyType::DYNAMIC);
+	pbody = Engine::GetInstance().physics->CreateCircle((int)position.getX(), (int)position.getY(), texW / 2, bodyType::DYNAMIC);
 	pbody->listener = this; // Set the listener to this item instance, it will useful for accesing the class when a collision happens
 
 	// L08: TODO 7: Assign collider type

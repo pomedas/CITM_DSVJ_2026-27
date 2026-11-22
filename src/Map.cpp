@@ -161,6 +161,31 @@ bool Map::Load(std::string path, std::string fileName)
 			mapData.layers.push_back(layer);
 		}
 
+		// L15: Load every <objectgroup>. We only parse and store the objects here:
+		// the Map does not create entities, the Scene decides what to do with them
+		for (pugi::xml_node groupNode = mapNode.child("objectgroup"); groupNode; groupNode = groupNode.next_sibling("objectgroup"))
+		{
+			ObjectGroup group;
+			group.id = groupNode.attribute("id").as_int();
+			group.name = groupNode.attribute("name").as_string();
+
+			for (pugi::xml_node objectNode = groupNode.child("object"); objectNode; objectNode = objectNode.next_sibling("object"))
+			{
+				MapObject object;
+				object.id = objectNode.attribute("id").as_int();
+				object.name = objectNode.attribute("name").as_string();
+				object.x = objectNode.attribute("x").as_float();
+				object.y = objectNode.attribute("y").as_float();
+
+				// Tiled 1.9+ writes "class"; older versions wrote "type"
+				object.className = objectNode.attribute("class").as_string();
+				if (object.className.empty()) object.className = objectNode.attribute("type").as_string();
+
+				group.objects.push_back(object);
+			}
+			mapData.objectGroups.push_back(group);
+		}
+
 		// L09: TODO 8: Create colliders from map metadata
 		// Replace L08 TODO 3 with a loop that builds one
 		// rectangle collider per collider tile, for any layer whose "Collision"
@@ -308,3 +333,13 @@ const MapLayer* Map::GetNavigationLayer() const {
 	return nullptr;
 }
 
+// L15: Get an object layer by name, or nullptr if the map has none
+const ObjectGroup* Map::GetObjectGroup(const std::string& name) const
+{
+	for (const auto& group : mapData.objectGroups) {
+		if (group.name == name) return &group;
+	}
+
+	LOG("Map: no object layer named %s", name.c_str());
+	return nullptr;
+}

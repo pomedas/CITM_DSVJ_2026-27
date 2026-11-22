@@ -48,6 +48,24 @@ struct MapLayer
 	}
 };
 
+// L15: A single object from a Tiled object layer (a point, in our case)
+struct MapObject
+{
+	int id = 0;
+	std::string name;
+	std::string className;      // Tiled "class" attribute
+	float x = 0.0f;
+	float y = 0.0f;
+};
+
+// L15: A Tiled object layer: a named list of objects
+struct ObjectGroup
+{
+	int id = 0;
+	std::string name;
+	std::vector<MapObject> objects;
+};
+
 // L06: TODO 2: Create a struct to hold information for a TileSet
 // Ignore Terrain Types and Tile Types for now, but we want the image!
 struct TileSet
@@ -88,6 +106,9 @@ struct MapData
 
 	// L07: TODO 2: Add a vector of MapLayer to MapData
 	std::vector<MapLayer> layers;
+
+	// L15: The object layers (the map's cast of entities)
+	std::vector<ObjectGroup> objectGroups;
 };
 
 class Map : public Module
@@ -139,6 +160,9 @@ public:
 
 	// L11
 	const MapLayer* GetNavigationLayer() const;
+
+	// L15: Get an object layer by name, or nullptr if the map has none
+	const ObjectGroup* GetObjectGroup(const std::string& name) const;
 
 public:
 	std::string mapFileName;

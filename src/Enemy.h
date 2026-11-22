@@ -31,7 +31,7 @@ public:
 	float speed = 4.0f;
 	SDL_Texture* texture = NULL;
 	int texW, texH;
-	PhysBody* pbody;
+	PhysBody* pbody = nullptr;
 
 private:
 	b2Vec2 velocity;

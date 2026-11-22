@@ -36,7 +36,7 @@ bool Enemy::Start() {
 	anims.SetCurrent("idle");
 
 	// Capsule body with fixed rotation (CreateCapsule sets it), like the player
-	pbody = Engine::GetInstance().physics->CreateCircle((int)position.getX() + texW / 2, (int)position.getY() + texH / 2, texW / 2, bodyType::DYNAMIC);
+	pbody = Engine::GetInstance().physics->CreateCircle((int)position.getX(), (int)position.getY(), texW / 2, bodyType::DYNAMIC);
 
 	//Assign enemy class (using "this") to the listener of the pbody. This makes the Physics module to call the OnCollision method
 	pbody->listener = this;
@@ -173,7 +173,20 @@ bool Enemy::CleanUp()
 {
 	LOG("Cleanup enemy");
 	if (pathfinding != nullptr) pathfinding->CleanUp();
-	Engine::GetInstance().textures->UnLoad(texture);
+
+	// Release the physics body first, then the texture
+	if (pbody != nullptr)
+	{
+		pbody->listener = nullptr;
+		Engine::GetInstance().physics->DeletePhysBody(pbody);
+		pbody = nullptr;
+	}
+
+	if (texture != nullptr)
+	{
+		Engine::GetInstance().textures->UnLoad(texture);
+		texture = nullptr;
+	}
 	return true;
 }
 

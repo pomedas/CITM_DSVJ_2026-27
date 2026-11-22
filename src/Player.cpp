@@ -18,6 +18,7 @@ Player::~Player()
 
 bool Player::Awake()
 {
+	// L15: TODO 2: Remove the hardcoded position: it now comes from the map (or the save file)
 	// L10: initial position stays in code (see the L10: TODO 4 config note) -- it's map data,
 	// not player config, and L15 loads it from the map instead. Away from
 	// the left wall (L09's Collisions layer).
@@ -44,7 +45,8 @@ bool Player::Start()
 	pickCoinFxId = Engine::GetInstance().audio->LoadFx(parameters.child("audiofx").attribute("path").as_string());
 
 	// L08: TODO 5: Add physics to the player - create the physics body: a CAPSULE (CreateCapsule) with fixed rotation, so the player does not roll
-	pbody = Engine::GetInstance().physics->CreateCircle((int)position.getX() + texW / 2, (int)position.getY() + texH / 2, texW / 2, bodyType::DYNAMIC);
+	// L15: position is the CENTRE of the body (Draw() already assumes it), so a saved position loads back to the same place
+	pbody = Engine::GetInstance().physics->CreateCircle((int)position.getX(), (int)position.getY(), texW / 2, bodyType::DYNAMIC);
 
 	// L08: TODO 6: Assign player class (using "this") to the listener of the pbody. This makes the Physics module to call the OnCollision method
 	pbody->listener = this;

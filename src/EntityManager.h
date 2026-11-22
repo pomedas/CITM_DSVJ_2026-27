@@ -35,6 +35,12 @@ public:
 
 	void AddEntity(std::shared_ptr<Entity> entity);
 
+	// L15: Clean up and remove every entity, live and pending (used before a Load)
+	void DestroyAll();
+
+	// L15: First entity of this type, or nullptr if there is none
+	std::shared_ptr<Entity> GetEntity(EntityType type);
+
 private:
 
 	// Runs Awake() on every entity in a pending batch, then Start() on every
