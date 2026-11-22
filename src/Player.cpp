@@ -18,12 +18,6 @@ Player::~Player()
 
 bool Player::Awake()
 {
-	// L15: TODO 2: Remove the hardcoded position: it now comes from the map (or the save file)
-	// L10: initial position stays in code (see the L10: TODO 4 config note) -- it's map data,
-	// not player config, and L15 loads it from the map instead. Away from
-	// the left wall (L09's Collisions layer).
-	// L04: TODO 2: Initialize the player's position
-	position = Vector2D(300.0f, 300.0f);
 	return true;
 }
 

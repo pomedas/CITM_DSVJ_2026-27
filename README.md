@@ -1,11 +1,11 @@
-# L15 — Load and Save Game State
+# L15 — Load and Save Game State (Solution)
 
 **Video Game Development (804237 DESVJ) · CITM UPC**
 
-Builds on `L13_Pathfinding_AStar_Solution` (L14 is a work session and has no
-branch). Today the game learns to remember: **F5** writes the state of the world
-to a file and **F6** rebuilds the world from it. Check
-`L15_Load_Save_Solution` once you're done, or if you get stuck.
+The completed version of `L15_Load_Save`. Builds on
+`L13_Pathfinding_AStar_Solution` (L14 is a work session and has no branch). All
+the TODOs are filled in: the entities come from the map, **F5** writes the state
+of the world to a file and **F6** rebuilds the world from it.
 
 ## The idea
 
@@ -62,20 +62,16 @@ nothing.
 
 ## What each TODO does
 
-| Marker | File | What you write |
+| Marker | File | Answer |
 |---|---|---|
-| `L15: TODO 2` | `Scene.cpp` `Awake()` / `Start()`, `Scene.h`, `Player.cpp` `Awake()` | Remove the hardcoded spawns: the player and item in `Awake()`, the enemy in `Start()`, the `player` and `enemy` members, and the position line in `Player::Awake()`. Call `CreateEntitiesFromMap()` from `Start()` right after the map is loaded |
-| `L15: TODO 2` | `Scene.cpp` `CreateEntity()` | Turn a class name into an entity: pick the `EntityType` and the config node (`"player"`, `"item"`, `"enemy"`), create it, call `SetParameters()` and set its `position`. Unknown name: log it and return `nullptr` |
-| `L15: TODO 2` | `Scene.cpp` `CreateEntitiesFromMap()` | Get the `"Entities"` object group from `Map` and call `CreateEntity()` for each object |
-| `L15: TODO 2` | `Assets/Maps/MapTemplate.tmx` (in **Tiled**) | Add an object layer named `Entities` with three **point** objects whose class is `Player`, `Item` and `Enemy`, at the positions the code used to hardcode: Player (300, 300), Item (150, 200), Enemy (700, 500) |
-| `L15: TODO 3` | `Scene.cpp` `SaveState()` and `PostUpdate()` | Build a `pugi::xml_document`, write the map name and one `<entity>` per **active** entity, save it, and call it when **F5** is pressed |
-| `L15: TODO 4` | `Scene.cpp` `LoadState()` and `PostUpdate()` | Load `savegame.xml` (bail out if it fails), `DestroyAll()`, create an entity for each `<entity>`, and call it when **F6** is pressed |
+| `L15: TODO 2` | `Scene.cpp` `Awake()` / `Start()`, `Scene.h`, `Player.cpp` `Awake()` | The spawns are deleted: the player and item in `Awake()`, the enemy in `Start()`, the `player` and `enemy` members and the position line in `Player::Awake()`. `Start()` calls `CreateEntitiesFromMap()` right after `Map::Load()` |
+| `L15: TODO 2` | `Scene.cpp` `CreateEntity()` | An `if` / `else if` chain maps the class name to the `EntityType` and the config node name; `entityManager->CreateEntity()`, then `SetParameters()` and `position`. An unknown name logs the class and returns `nullptr` |
+| `L15: TODO 2` | `Scene.cpp` `CreateEntitiesFromMap()` | `GetObjectGroup("Entities")`, return if it is `nullptr`, then `CreateEntity(object.className, object.x, object.y)` for each object |
+| `L15: TODO 2` | `Assets/Maps/MapTemplate.tmx` (in **Tiled**) | An `objectgroup` named `Entities` with three **point** objects — `Player` (300, 300), `Item` (150, 200), `Enemy` (700, 500) — already in the map |
+| `L15: TODO 3` | `Scene.cpp` `SaveState()` and `PostUpdate()` | A `pugi::xml_document` with `<savegame>`, `<scene map="..."/>` from `Map::mapFileName` and one `<entity class x y>` per **active** entity, written with `save_file("savegame.xml")`. `PostUpdate()` calls it on **F5** |
+| `L15: TODO 4` | `Scene.cpp` `LoadState()` and `PostUpdate()` | `load_file("savegame.xml")` and a `LOG` + `return` if it fails, then `DestroyAll()` and `CreateEntity()` for each `<entity>`. `PostUpdate()` calls it on **F6** |
 
-Do them in order **2 → 3 → 4**. After TODO 2 the game must look exactly as it did
-before: if the player, the coin and the enemy are not where they were, fix that
-before you start saving.
-
-Given, not a TODO — read them:
+Given, not written by students:
 
 - `Map.h` / `Map.cpp`: `MapObject`, `ObjectGroup` and `GetObjectGroup()`.
 - `EntityManager`: `DestroyAll()` (cleans up every entity, live and pending) and
@@ -122,18 +118,20 @@ done:
 
 ## Read the code
 
-`Map::Load()`, the new `objectgroup` loop right after the layers: it walks the
-object layer exactly the way the tile layers are walked. Then
-`EntityManager::DestroyAll()`.
+`Scene::CreateEntity()`, and how `CreateEntitiesFromMap()` and `LoadState()` both
+end in it. Then `SaveState()`: it walks `entityManager->entities`, so only what
+exists is written.
 
 ## Homework
 
+- Compare this branch against `L15_Load_Save` — the diff should be the TODO
+  bodies, plus the `Entities` layer in the map.
 - Add a **second enemy** in Tiled without touching any C++. Does it show up on a
   new game? Does it survive F5 → F6?
 - Misspell the class of one object in Tiled (`Enmy`). What happens, and where do
   you read it?
-- The save has a `<scene map="..."/>` node, but nothing reads it yet. What would
-  loading do wrong if a save from another map were loaded?
+- The save has a `<scene map="..."/>` node, but `LoadState()` does not read it.
+  What would loading do wrong if a save from another map were loaded?
 - Right now only the position is saved. What else would a player expect to come
   back after a load? (Assignment 3 asks for more.)
 - Why is the `Map` not allowed to create the entities itself?

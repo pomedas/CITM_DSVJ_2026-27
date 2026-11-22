@@ -27,17 +27,7 @@ bool Scene::Awake()
 	LOG("Loading Scene");
 	bool ret = true;
 
-	// L15: TODO 2: Remove the calls to instantiate the entities: they now come from the map
-	// L04: TODO 3a: Instantiate the player through the entity manager
-	player = std::dynamic_pointer_cast<Player>(Engine::GetInstance().entityManager->CreateEntity(EntityType::PLAYER));
-
-	// L10: TODO 4: Hand the player its <player> config.xml section
-	player->SetParameters(Engine::GetInstance().entityManager->configParameters.child("player"));
-
-	// L08: TODO 4: Create an item through the entity manager
-	std::shared_ptr<Item> item = std::dynamic_pointer_cast<Item>(Engine::GetInstance().entityManager->CreateEntity(EntityType::ITEM));
-	item->SetParameters(Engine::GetInstance().entityManager->configParameters.child("item"));
-	item->position = Vector2D(150, 200);
+	// L15: TODO 2: Remove calls to instantiate entity
 
 	return ret;
 }
@@ -50,11 +40,8 @@ bool Scene::Start()
 	// L06: TODO 7: Load the map through the map module
 	Engine::GetInstance().map->Load("Assets/Maps/", "MapTemplate.tmx");
 
-	// L15: TODO 2: Remove the calls to instantiate the entity and call CreateEntitiesFromMap()
-	// L11
-	enemy = std::dynamic_pointer_cast<Enemy>(Engine::GetInstance().entityManager->CreateEntity(EntityType::ENEMY));
-	enemy->SetParameters(Engine::GetInstance().entityManager->configParameters.child("enemy"));
-	enemy->position = Vector2D(700, 500);
+	// L15: TODO 2: Remove calls to instantiate entity and call CreateEntitiesFromMap()
+	CreateEntitiesFromMap();
 
 	return true;
 }
@@ -95,8 +82,12 @@ bool Scene::PostUpdate()
 	bool ret = true;
 
 	// L15: TODO 3: F5 saves the game
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_F5) == KEY_DOWN)
+		SaveState();
 
 	// L15: TODO 4: F6 loads the game
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_F6) == KEY_DOWN)
+		LoadState();
 
 	if(Engine::GetInstance().input->GetKey(SDL_SCANCODE_ESCAPE) == KEY_DOWN)
 		ret = false;
@@ -124,23 +115,122 @@ Vector2D Scene::GetPlayerPosition()
 // L15: TODO 2: Create an entity of the class
 std::shared_ptr<Entity> Scene::CreateEntity(const std::string& className, float x, float y) {
 
-	return nullptr;
+	// The class name written in the map / save file decides the entity type
+	EntityType type = EntityType::UNKNOWN;
+	// The name of the node in config.xml that contains the parameters for this entity type
+	std::string configXMLNodeName = "";
+
+	if (className == "Player")
+	{
+		type = EntityType::PLAYER;
+		configXMLNodeName = "player";
+	}
+	else if (className == "Item")
+	{
+		type = EntityType::ITEM;
+		configXMLNodeName = "item";
+	}
+	else if (className == "Enemy")
+	{
+		type = EntityType::ENEMY;
+		configXMLNodeName = "enemy";
+	}
+
+	if (type != EntityType::UNKNOWN)
+	{
+		std::shared_ptr<Entity> entity = Engine::GetInstance().entityManager->CreateEntity(type);
+		entity->SetParameters(Engine::GetInstance().entityManager->configParameters.child(configXMLNodeName.c_str()));
+		entity->position = Vector2D(x, y);
+		return entity;
+	}
+	else {
+		LOG("Scene: unknown entity class %s", className.c_str());
+		return nullptr;
+	}
 }
 
 // L15: TODO 2: Create every entity listed in the map's "Entities" object layer.
 void Scene::CreateEntitiesFromMap()
 {
+	const ObjectGroup* group = Engine::GetInstance().map->GetObjectGroup("Entities");
+	if (group == nullptr) return;
 
+	for (const auto& object : group->objects)
+	{
+		CreateEntity(object.className, object.x, object.y);
+	}
 }
 
 // L15: TODO 3: Write the state of the game to savegame.xml
 void Scene::SaveState()
 {
+	// Create a new XML document to save the game state
+	pugi::xml_document saveFile;
 
+	// Create the root node for the savegame
+	pugi::xml_node root = saveFile.append_child("savegame");
+
+	// In the future we can have multiple maps, so we save the name of the map as attribute of the scene node.
+	root.append_child("scene").append_attribute("map") = Engine::GetInstance().map->mapFileName.c_str();
+
+	// append the entities node, which will contain all the entities in the game
+	pugi::xml_node entitiesNode = root.append_child("entities");
+
+	// We go through the list of entities and save the active ones.
+	for (const auto& entity : Engine::GetInstance().entityManager->entities)
+	{
+		if (!entity->active) continue;
+
+		// The class name is what the map uses too, so the file is human readable
+		const char* className = nullptr;
+		switch (entity->type)
+		{
+		case EntityType::PLAYER:
+			className = "Player";
+			break;
+		case EntityType::ITEM:
+			className = "Item";
+			break;
+		case EntityType::ENEMY:
+			className = "Enemy";
+			break;
+		default: break;
+		}
+
+		if (className == nullptr) continue;
+
+		pugi::xml_node entityNode = entitiesNode.append_child("entity");
+		entityNode.append_attribute("class") = className;
+		entityNode.append_attribute("x") = entity->position.getX();
+		entityNode.append_attribute("y") = entity->position.getY();
+	}
+
+	if (saveFile.save_file("savegame.xml")) {
+		LOG("Game saved to savegame.xml");
+	}
+	else {
+		LOG("Could not write savegame.xml");
+	}
 }
 
 // L15: TODO 4: Load the entities from savegame.xml
 void Scene::LoadState()
 {
+	pugi::xml_document saveFile;
+	pugi::xml_parse_result result = saveFile.load_file("savegame.xml");
 
+	if (!result)
+	{
+		LOG("No saved game to load (savegame.xml: %s)", result.description());
+		return;
+	}
+
+	// Destroy all entities in the world, then build it again from the file
+	Engine::GetInstance().entityManager->DestroyAll();
+
+	pugi::xml_node root = saveFile.child("savegame");
+	for (pugi::xml_node entityNode = root.child("entities").child("entity"); entityNode; entityNode = entityNode.next_sibling("entity"))
+	{
+		CreateEntity(entityNode.attribute("class").as_string(), entityNode.attribute("x").as_float(), entityNode.attribute("y").as_float());
+	}
 }

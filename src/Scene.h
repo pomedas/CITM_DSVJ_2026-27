@@ -3,8 +3,6 @@
 #include "Module.h"
 #include <memory>
 
-class Player;
-class Enemy;
 class Entity;
 
 class Scene : public Module
@@ -38,13 +36,6 @@ public:
 	Vector2D GetPlayerPosition();
 
 private:
-	// L15: TODO 2: Remove these members, the entities now live in the EntityManager
-	// L04: TODO 3a: Declare a player as a member of Scene.h
-	std::shared_ptr<Player> player;
-
-	// L11: 
-	std::shared_ptr<Enemy> enemy;
-
 	// L15: Create an entity of this class (as written in the map / save file) at (x, y)
 	std::shared_ptr<Entity> CreateEntity(const std::string& className, float x, float y);
 
