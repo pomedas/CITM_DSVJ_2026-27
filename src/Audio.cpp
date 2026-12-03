@@ -153,7 +153,7 @@ bool Audio::CleanUp() {
     return true;
 }
 
-bool Audio::PlayMusic(const char* path, float fadeTime) {
+bool Audio::PlayMusic(const char* path, float fadeTime, bool loop) {
     if (!active) return false;
     if (!EnsureStreams()) return false;
 
@@ -181,7 +181,19 @@ bool Audio::PlayMusic(const char* path, float fadeTime) {
         return false;
     }
 
-    LOG("Audio: playing music %s", path);
+    // Queue once; Update() requeues if looping
+    if (!SDL_PutAudioStreamData(music_stream_, music_data_.buf, music_data_.len)) {
+        LOG("Audio: SDL_PutAudioStreamData(music) failed: %s", SDL_GetError());
+        return false;
+    }
+
+    music_loop_ = loop;
+
+    // ~1 second of audio in the file's own format
+    music_low_water_ = SDL_AUDIO_FRAMESIZE(music_data_.spec) * music_data_.spec.freq;
+
+    LOG("Audio: playing music %s (loop=%d)", path, loop);
+
     return true;
 }
 
@@ -247,4 +259,33 @@ void Audio::SetSFXVolume(float volume)
     if (sfx_stream_) {
         SDL_SetAudioStreamGain(sfx_stream_, sfx_volume_);
     }
+}
+
+bool Audio::Update(float dt)
+{
+	// If not active, or no music playing, nothing to do
+    if (!active || !music_loop_ || !music_stream_ || !music_data_.buf) return true;
+
+    // Bytes still waiting in the stream (input format, same units as music_data_.len)
+    int queued = SDL_GetAudioStreamQueued(music_stream_);
+  
+	// Check if we are below the low-water mark; if so, requeue the music data to loop
+    if (queued >= 0 && queued < music_low_water_) {
+		// Requeue the music data to loop
+        bool success = SDL_PutAudioStreamData(music_stream_, music_data_.buf, music_data_.len);
+        if (!success) {
+            LOG("Audio: requeue music failed: %s", SDL_GetError());
+            music_loop_ = false;
+        }else{
+            LOG("Audio: requeue music succeeded");
+        }
+    }
+    return true;
+}
+
+void Audio::StopMusic()
+{
+    music_loop_ = false;
+    if (music_stream_) SDL_ClearAudioStream(music_stream_);
+    FreeSound(music_data_);
 }

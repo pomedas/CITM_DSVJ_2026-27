@@ -35,7 +35,8 @@ bool Scene::Awake()
 // Called before the first frame
 bool Scene::Start()
 {
-	//Engine::GetInstance().audio->PlayMusic("Assets/Audio/Music/level-iv-339695.wav");
+	// play music in loop
+	Engine::GetInstance().audio->PlayMusic("Assets/Audio/Music/level-iv-339695.wav", 2.0f, true);
 
 	// L06: TODO 7: Load the map through the map module
 	Engine::GetInstance().map->Load("Assets/Maps/", "MapTemplate.tmx");

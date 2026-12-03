@@ -25,7 +25,7 @@ public:
 	bool CleanUp();
 
 	// Play a music file
-	bool PlayMusic(const char* path, float fadeTime = DEFAULT_MUSIC_FADE_TIME);
+    bool PlayMusic(const char* path, float fadeTime = DEFAULT_MUSIC_FADE_TIME, bool loop = true);
 
 	// Load a WAV in memory
 	int LoadFx(const char* path);
@@ -36,6 +36,12 @@ public:
 	// Volume control
 	void SetMusicVolume(float volume); // 0.0f - 1.0f
 	void SetSFXVolume(float volume);   // 0.0f - 1.0f
+
+	// Called each loop iteration
+    bool Update(float dt) override;
+
+	// Stop music playback
+    void StopMusic();
 
 private:
 
@@ -66,4 +72,7 @@ private:
     void FreeSound(SoundData& s);
     bool EnsureDeviceOpen();
     bool EnsureStreams();
+
+	bool music_loop_ = false; // true if music should loop when finished
+    int  music_low_water_ = 0;   // bytes; requeue when less than this is left
 };
