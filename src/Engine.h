@@ -21,6 +21,8 @@ class Map;
 class EntityManager;
 // L08: TODO 2: Add Physics Module
 class Physics;
+// L16: UI Manager module
+class UIManager;
 
 class Engine
 {
@@ -108,6 +110,8 @@ public:
 	std::shared_ptr<EntityManager> entityManager;
 	// L08: TODO 2: Add Physics Module
 	std::shared_ptr<Physics> physics;
+	// L16: UI Manager module
+	std::shared_ptr<UIManager> uiManager;
 
 private:
 	// Delta time in seconds, computed once per frame in FinishUpdate().

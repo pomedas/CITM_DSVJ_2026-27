@@ -7,6 +7,8 @@
 
   <render>
     <vsync value="false"/>
+    <!-- L16: the font used to draw text -->
+    <font path="Assets/Fonts/kenney_future.ttf"/>
   </render>
 
   <window>

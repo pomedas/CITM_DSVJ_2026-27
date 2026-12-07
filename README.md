@@ -1,142 +1,100 @@
-# L15 — Load and Save Game State (Solution)
+# L16 — UI System
 
 **Video Game Development (804237 DESVJ) · CITM UPC**
 
-The completed version of `L15_Load_Save`. Builds on
-`L13_Pathfinding_AStar_Solution` (L14 is a work session and has no branch). All
-the TODOs are filled in: the entities come from the map, **F5** writes the state
-of the world to a file and **F6** rebuilds the world from it.
+Builds on `L15_Load_Save_Solution`. Today the game gets its first piece of user
+interface: a button with a label, drawn on top of the game, that tells the
+`Scene` when it is clicked. Check `L16_UI_System_Solution` once you're done, or
+if you get stuck.
 
 ## The idea
 
-Two files describe the world, and each has one job:
+> **The element knows how it looks. The module that created it knows what it means.**
 
-> **The map owns the cast. The save owns the state.**
+- **`UIManager` owns the elements.** It is a module, like the `EntityManager`: it
+  creates them, updates them and draws them.
+- **`UIElement` is the base class, `UIButton` the first control.** Logic goes in
+  `Update()`, rendering in `Draw()`, the same split as the entities.
+- **The observer.** `CreateUIElement()` receives a `Module*`. When the button is
+  clicked it calls `OnUIMouseClickEvent()` on that module. The button does not
+  know what the `Scene` will do, and the `Scene` does not look at the mouse.
+- **The UI is in screen space.** It does not move with the camera. The mouse
+  position is already divided by the window scale, so it is compared with the
+  bounds as it is.
+- **Registration order is draw order.** `uiManager` is registered after the
+  modules that draw the game and before `render`.
 
-| | Where the entities come from |
-|---|---|
-| **New game** | the map's `Entities` object layer (Tiled) |
-| **Load** | `savegame.xml` — the old world is destroyed first |
+## Text
 
-Both paths end in the **same function**, `Scene::CreateEntity(className, x, y)`.
-There is no separate "load" way of building an entity, so a loaded game cannot
-behave differently from a new one.
+SDL cannot write text by itself: this branch adds **SDL3_ttf**. A font file is
+turned into an image of the text, which is drawn like any other texture.
 
-Three consequences worth noticing:
+- The font path is in `config.xml`, under `<render>`.
+- The font **size** is a parameter: each element can have its own.
+- The **natural size** of a text is the size of that image. It depends on the
+  words and on the font size. `GetTextSize()` returns it before drawing.
 
-- **The save only lists what exists.** A dead enemy is simply absent from
-  the file, and a collected item too. There are no entity ids and no "alive"
-  flags to keep in sync.
-- **`Map` parses, it does not create.** It reads the object layer into plain
-  structs (`ObjectGroup`, `MapObject`) and hands them to whoever asks. The
-  `Scene` decides what the objects mean.
-- **`position` is the centre of the body.** `Draw()` already assumed it. The
-  entities used to create their body at `position + half the sprite`, so a saved
-  position came back half a sprite lower and to the right every time. They now
-  create the body at `position`, and a save/load round trip returns exactly
-  where you were.
-
-This is what `savegame.xml` looks like when you are done:
-
-```xml
-<savegame>
-    <scene map="MapTemplate.tmx"/>
-    <entities>
-        <entity class="Player" x="612" y="352"/>
-        <entity class="Enemy" x="1024" y="416"/>
-    </entities>
-</savegame>
-```
+The font is *Kenney Future*, CC0 (see `Assets/Fonts/License.txt`).
 
 | Key | What it does |
 |---|---|
-| **F5** | save the game to `savegame.xml` |
-| **F6** | load the game from `savegame.xml` |
-| **R**, **J**, **K**, **B**, **N**, **M**, **Left click** | the L13 pathfinding keys, unchanged |
+| **Left click** | on the button: click it. Anywhere on the map: move the enemy (L13) |
+| **F1** | physics debug draw |
+| **F5** / **F6** | save / load the game |
+| **R**, **J**, **K**, **B**, **N**, **M** | the L13 pathfinding keys, unchanged |
 | **Esc** | quit |
 
-`savegame.xml` is written to the **working directory**, next to where the game
-runs, not into `Assets`. It is in `.gitignore`, so it never gets committed.
-Pressing **F6** with no file just logs that there is no saved game and changes
-nothing.
+## The TODOs
 
-## What each TODO does
-
-| Marker | File | Answer |
+| Marker | File | What to write |
 |---|---|---|
-| `L15: TODO 2` | `Scene.cpp` `Awake()` / `Start()`, `Scene.h`, `Player.cpp` `Awake()` | The spawns are deleted: the player and item in `Awake()`, the enemy in `Start()`, the `player` and `enemy` members and the position line in `Player::Awake()`. `Start()` calls `CreateEntitiesFromMap()` right after `Map::Load()` |
-| `L15: TODO 2` | `Scene.cpp` `CreateEntity()` | An `if` / `else if` chain maps the class name to the `EntityType` and the config node name; `entityManager->CreateEntity()`, then `SetParameters()` and `position`. An unknown name logs the class and returns `nullptr` |
-| `L15: TODO 2` | `Scene.cpp` `CreateEntitiesFromMap()` | `GetObjectGroup("Entities")`, return if it is `nullptr`, then `CreateEntity(object.className, object.x, object.y)` for each object |
-| `L15: TODO 2` | `Assets/Maps/MapTemplate.tmx` (in **Tiled**) | An `objectgroup` named `Entities` with three **point** objects — `Player` (300, 300), `Item` (150, 200), `Enemy` (700, 500) — already in the map |
-| `L15: TODO 3` | `Scene.cpp` `SaveState()` and `PostUpdate()` | A `pugi::xml_document` with `<savegame>`, `<scene map="..."/>` from `Map::mapFileName` and one `<entity class x y>` per **active** entity, written with `save_file("savegame.xml")`. `PostUpdate()` calls it on **F5** |
-| `L15: TODO 4` | `Scene.cpp` `LoadState()` and `PostUpdate()` | `load_file("savegame.xml")` and a `LOG` + `return` if it fails, then `DestroyAll()` and `CreateEntity()` for each `<entity>`. `PostUpdate()` calls it on **F6** |
+| `L16: TODO 1` | `Scene.h`, `Scene.cpp` `Start()` | Declare a button and create it, with the `Scene` as observer |
+| `L16: TODO 2` | `UIManager.cpp` `CreateUIElement()` | Create the element and keep it in the list |
+| `L16: TODO 3` | `UIButton.cpp` `Update()` | The state of the button, from the mouse |
+| `L16: TODO 4` | `UIButton.cpp` `Draw()` | Draw the rectangle of each state |
+| `L16: TODO 5` | `UIButton.cpp` `Update()`, `Scene.cpp` `OnUIMouseClickEvent()` | Detect the click, notify the observer and react to it |
+| `L16: TODO 6` | `UIButton.cpp` `Draw()` | Write the label with `Render::DrawText()` |
+
+After TODO 4 you see the button, without its label until TODO 6.
 
 Given, not written by students:
 
-- `Map.h` / `Map.cpp`: `MapObject`, `ObjectGroup` and `GetObjectGroup()`.
-- `EntityManager`: `DestroyAll()` (cleans up every entity, live and pending) and
-  `GetEntity(type)`.
-- `Scene::GetPlayerPosition()` now asks `GetEntity()` for the player, because the
-  `Scene` will no longer keep a pointer to it.
-- `config.xml` has an `<item>` section and `Item::Start()` reads its texture from
-  it, like the player and the enemy.
-- `Enemy::CleanUp()` now releases its physics body, like `Player::CleanUp()` and
-  `Item::CleanUp()`.
-
-## Why `DestroyAll()` and not just `clear()`
-
-An entity owns things outside itself: a physics body in Box2D and a texture in
-VRAM. Clearing the list drops the `shared_ptr`s but never calls `CleanUp()`, so
-those would leak — and the body would still hold a pointer to an entity that no
-longer exists, which crashes on the next contact.
-
-That is also why `Enemy::CleanUp()` had to be fixed first. Before today it freed
-the texture but forgot the body, and nobody noticed because nothing ever
-destroyed an enemy. `DestroyAll()` does.
-
-## Why a loaded entity appears one frame late
-
-`CreateEntity()` does not initialise the entity: it waits in the
-`EntityManager`'s pending queue until the next `Update()`, which calls `Awake()`
-and then `Start()` on everything in the queue. `LoadState()` runs in
-`PostUpdate()`, so the new world shows up on the next frame.
-
-The same queue is why `CreateEntity()` can set `position` **after** creating the
-entity: `Start()` has not run yet, so it builds the physics body at the position
-you gave it.
+- `UIElement.h`, and the declarations and empty classes of `UIButton` and
+  `UIManager`.
+- `Module::OnUIMouseClickEvent()`, and the `uiManager` module in `Engine`.
+- `Render`: loading and closing the font, `DrawText()`, `GetTextSize()` and
+  `SetFontSize()`.
+- `UIManager::IsMouseOverUI()`, which tells whether the mouse is on the UI.
+- `vcpkg.json` (adds `sdl3-ttf`), `config.xml`, the font and the project files.
 
 ## Build
 
-Open `PlatformGame.sln`, select **x64**, build and run. Once the three TODOs are
-done:
+Open `PlatformGame.sln`, select **x64**, build and run. The first build takes a
+few minutes: vcpkg compiles SDL3_ttf and FreeType.
 
-1. Move the player somewhere new and press **F5**. Open `savegame.xml` next to
-   the executable and look at it.
-2. Move the player again and press **F6**. It must return to where you saved.
-3. Press **F5**, **F6**, **F6**, **F6**. Nothing may move: that is the round trip.
-4. Delete `savegame.xml` and press **F6**. The log says there is no saved game.
+Once the TODOs are done:
+
+1. Move the mouse over the button, then hold the left button. It has three colours.
+2. Release over the button. The log shows the id.
+3. Press on the button, move away and release. Nothing is logged.
+4. Walk with the player. The button stays where it is on the screen.
+5. Set `scale="2"` in `config.xml`. The button and its label grow together.
 
 ## Read the code
 
-`Scene::CreateEntity()`, and how `CreateEntitiesFromMap()` and `LoadState()` both
-end in it. Then `SaveState()`: it walks `entityManager->entities`, so only what
-exists is written.
+`UIElement::NotifyObserver()` and `Module::OnUIMouseClickEvent()`. Then
+`Render::DrawText()`: how a string ends up on the screen.
 
 ## Homework
 
-- Compare this branch against `L15_Load_Save` — the diff should be the TODO
-  bodies, plus the `Entities` layer in the map.
-- Add a **second enemy** in Tiled without touching any C++. Does it show up on a
-  new game? Does it survive F5 → F6?
-- Misspell the class of one object in Tiled (`Enmy`). What happens, and where do
-  you read it?
-- The save has a `<scene map="..."/>` node, but `LoadState()` does not read it.
-  What would loading do wrong if a save from another map were loaded?
-- Right now only the position is saved. What else would a player expect to come
-  back after a load? (Assignment 3 asks for more.)
-- Why is the `Map` not allowed to create the entities itself?
+- Add a second button with another id and font size, and tell them apart in
+  `OnUIMouseClickEvent()`.
+- Make the button save the game, like **F5**.
+- Put one button into the `DISABLED` state. What changes?
+- Clicking the button also moves the enemy. Why? Stop it with
+  `UIManager::IsMouseOverUI()`.
 
 ## Reference
 
-- pugixml manual — <https://pugixml.org/docs/manual.html>
-- Tiled manual, *Objects* — <https://doc.mapeditor.org/en/stable/manual/objects/>
+- SDL3_ttf — <https://wiki.libsdl.org/SDL3_ttf>
+- Kenney Fonts — <https://kenney.nl/assets/kenney-fonts>

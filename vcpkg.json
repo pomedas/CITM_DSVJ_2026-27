@@ -9,7 +9,8 @@
         {
             "name": "sdl3-image",
             "features": [ "png", "jpeg" ]
-        }
+        },
+        "sdl3-ttf"
     ],
     "overrides": [
         {

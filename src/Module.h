@@ -3,6 +3,8 @@
 #include <string>
 #include "pugixml.hpp"
 
+class UIElement;
+
 class Module
 {
 public:
@@ -57,6 +59,12 @@ public:
 	virtual bool LoadParameters(pugi::xml_node parameters)
 	{
 		configParameters = parameters;
+		return true;
+	}
+
+	// L16: Receive UI events. A module overrides this to handle its controls.
+	virtual bool OnUIMouseClickEvent(UIElement* uiElement)
+	{
 		return true;
 	}
 

@@ -67,6 +67,24 @@ bool Render::Awake()
 		camera.y = 0;
 	}
 
+	// L16: Load the font path from config.xml
+	std::string fontPath;
+
+	pugi::xml_attribute fontPathAttr = configParameters.child("font").attribute("path");
+	if (fontPathAttr.empty()) {
+		LOG("config.xml: missing render/font@path, using default %s", fontPath.c_str());
+	}
+	else {
+		fontPath = fontPathAttr.as_string();
+	}
+
+	// L16: Initialise SDL_ttf and load the font into memory
+	if (!TTF_Init()) LOG("Could not initialise SDL_ttf: %s", SDL_GetError());
+
+	// TTF_OpenFont() needs a size, but each text is drawn at the size it asks for
+	font = TTF_OpenFont(fontPath.c_str(), 15.0f);
+	if (font == nullptr) LOG("Could not load font %s: %s", fontPath.c_str(), SDL_GetError());
+
 	return ret;
 }
 
@@ -105,6 +123,11 @@ bool Render::PostUpdate()
 bool Render::CleanUp()
 {
 	LOG("Destroying SDL render");
+
+	// L16: Release the font and SDL_ttf before the renderer
+	if (font != nullptr) { TTF_CloseFont(font); font = nullptr; }
+	TTF_Quit();
+
 	SDL_DestroyRenderer(renderer);
 	return true;
 }
@@ -283,6 +306,96 @@ bool Render::DrawCircle(int x, int y, int radius, Uint8 r, Uint8 g, Uint8 b, Uin
 		LOG("Cannot draw quad to screen. SDL_RenderPoints error: %s", SDL_GetError());
 		ret = false;
 	}
+
+	return ret;
+}
+
+// L16: Changing the size discards the cached glyphs, so only do it when needed
+void Render::SetFontSize(float size) const
+{
+	if (TTF_GetFontSize(font) != size && !TTF_SetFontSize(font, size))
+	{
+		LOG("SetFontSize: TTF_SetFontSize failed: %s", SDL_GetError());
+	}
+}
+
+// L16: Size in pixels of a text drawn at this font size, before scaling
+bool Render::GetTextSize(const char* text, int& w, int& h, float size) const
+{
+	w = 0;
+	h = 0;
+
+	if (!font || !text) return false;
+
+	SetFontSize(size);
+
+	// SDL3_ttf: length can be 0 for null-terminated strings
+	if (!TTF_GetStringSize(font, text, 0, &w, &h))
+	{
+		LOG("GetTextSize: TTF_GetStringSize failed: %s", SDL_GetError());
+		return false;
+	}
+
+	return true;
+}
+
+// L16: Draw a text in screen space using SDL3_ttf
+bool Render::DrawText(const char* text, int x, int y, int w, int h, SDL_Color color, float size) const
+{
+	if (!font || !renderer || !text)
+	{
+		LOG("DrawText: invalid font/renderer/text");
+		return false;
+	}
+
+	SetFontSize(size);
+
+	// Render the text to a surface
+	// SDL3_ttf: length can be 0 for null-terminated strings
+	SDL_Surface* surface = TTF_RenderText_Solid(font, text, 0, color);
+	if (!surface)
+	{
+		LOG("DrawText: TTF_RenderText_Solid failed: %s", SDL_GetError());
+		return false;
+	}
+
+	// Create a texture from the surface
+	SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
+	if (!texture)
+	{
+		LOG("DrawText: SDL_CreateTextureFromSurface failed: %s", SDL_GetError());
+		SDL_DestroySurface(surface);
+		return false;
+	}
+
+	SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND);
+
+	float scale = Engine::GetInstance().window.get()->GetScale();
+
+	// If w,h are 0, use the natural size of the text
+	float fw = surface->w * scale;
+	if (w > 0)
+	{
+		fw = w * scale;
+	}
+
+	float fh = surface->h * scale;
+	if (h > 0)
+	{
+		fh = h * scale;
+	}
+
+	SDL_FRect dstrect = { std::round(x * scale), std::round(y * scale), fw, fh };
+
+	bool ret = true;
+	if (!SDL_RenderTexture(renderer, texture, nullptr, &dstrect))
+	{
+		LOG("DrawText: SDL_RenderTexture failed: %s", SDL_GetError());
+		ret = false;
+	}
+
+	SDL_DestroyTexture(texture);
+	SDL_DestroySurface(surface);
 
 	return ret;
 }

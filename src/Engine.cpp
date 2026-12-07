@@ -14,6 +14,8 @@
 #include "EntityManager.h"
 // L08: TODO 2: Add Physics Module
 #include "Physics.h"
+// L16: UI Manager module
+#include "UIManager.h"
 
 
 // Constructor
@@ -37,6 +39,8 @@ Engine::Engine() {
     entityManager = std::make_shared<EntityManager>();
     // L08: TODO 2: Add Physics Module
 	physics = std::make_shared<Physics>();
+    // L16: UI Manager module
+    uiManager = std::make_shared<UIManager>();
 
     // Ordered for awake / Start / Update
     // Reverse order of CleanUp
@@ -58,6 +62,10 @@ Engine::Engine() {
     // Register it right before render: registration order is draw order, and
     // Physics::PostUpdate() draws the F1 debug wireframes
 	AddModule(std::static_pointer_cast<Module>(physics));
+
+    // L16: UI Manager module
+    // After everything that draws the game, so the UI is drawn on top of it
+    AddModule(std::static_pointer_cast<Module>(uiManager));
 
     // Render last
     AddModule(std::static_pointer_cast<Module>(render));

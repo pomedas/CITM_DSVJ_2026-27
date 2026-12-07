@@ -4,6 +4,7 @@
 #include <memory>
 
 class Entity;
+class UIButton;
 
 class Scene : public Module
 {
@@ -35,6 +36,9 @@ public:
 	// L11 Return the player position
 	Vector2D GetPlayerPosition();
 
+	// L16: TODO 5: handle the UI events of this scene
+	bool OnUIMouseClickEvent(UIElement* uiElement);
+
 private:
 	// L15: Create an entity of this class (as written in the map / save file) at (x, y)
 	std::shared_ptr<Entity> CreateEntity(const std::string& className, float x, float y);
@@ -47,4 +51,7 @@ private:
 
 	// L15: TODO 4: Rebuild the game from savegame.xml
 	void LoadState();
+
+	// L16: TODO 1: declare a button, created through the UIManager
+	// ..
 };

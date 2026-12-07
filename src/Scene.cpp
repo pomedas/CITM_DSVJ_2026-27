@@ -11,6 +11,8 @@
 #include "Map.h"
 #include "Enemy.h"
 #include "pugixml.hpp"
+#include "UIManager.h"
+#include "UIButton.h"
 
 Scene::Scene() : Module()
 {
@@ -43,6 +45,9 @@ bool Scene::Start()
 
 	// L15: TODO 2: Remove calls to instantiate entity and call CreateEntitiesFromMap()
 	CreateEntitiesFromMap();
+
+	// L16: TODO 1: Create a button through the UIManager, with this scene as its observer
+	// ..
 
 	return true;
 }
@@ -234,4 +239,10 @@ void Scene::LoadState()
 	{
 		CreateEntity(entityNode.attribute("class").as_string(), entityNode.attribute("x").as_float(), entityNode.attribute("y").as_float());
 	}
+}
+
+// L16: TODO 5: Handle the UI events of this scene
+bool Scene::OnUIMouseClickEvent(UIElement* uiElement)
+{
+	return true;
 }
