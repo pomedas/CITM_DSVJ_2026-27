@@ -10,6 +10,7 @@
 #include "EntityManager.h"
 #include "Map.h"
 #include "Window.h"
+#include "UIManager.h"
 
 Enemy::Enemy() : Entity(EntityType::ENEMY)
 {
@@ -88,7 +89,9 @@ void Enemy::PerformPathfinding() {
 	// Pathfinding testing inputs
 
 	// L13: TODO 4: Move the enemy to the clicked tile and reset the path
-	if (Engine::GetInstance().input.get()->GetMouseButtonDown(1) == KEY_DOWN) {
+	// L16: A click on the UI is not a click on the map
+	if (Engine::GetInstance().input.get()->GetMouseButtonDown(1) == KEY_DOWN &&
+		!Engine::GetInstance().uiManager.get()->IsMouseOverUI()) {
 
 		int mouseX, mouseY;
 		Engine::GetInstance().input.get()->GetMousePosition(mouseX, mouseY);

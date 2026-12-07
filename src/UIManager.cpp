@@ -19,12 +19,27 @@ bool UIManager::Start()
 
 std::shared_ptr<UIElement> UIManager::CreateUIElement(UIElementType type, int id, const char* text, SDL_Rect bounds, Module* observer, float fontSize, SDL_Rect sliderBounds)
 {
-	// L16: TODO 2: Implement CreateUIElement function that instantiates a new UIElement according to the UIElementType and add it to the list of UIElements
-	//   - Call the constructor according to the UIElementType (only BUTTON today)
-	//   - Set its observer and its fontSize
-	//   - Add it to UIElementsList and return it
+	std::shared_ptr<UIElement> uiElement = std::make_shared<UIElement>();
 
-	return nullptr;
+	// L16: TODO 2: Implement CreateUIElement function that instantiates a new UIElement according to the UIElementType and add it to the list of UIElements
+	//Call the constructor according to the UIElementType
+	switch (type)
+	{
+	case UIElementType::BUTTON:
+		uiElement = std::make_shared<UIButton>(id, bounds, text);
+		break;
+	}
+
+	//Set the observer
+	uiElement->observer = observer;
+
+	//Set the size of its text
+	uiElement->fontSize = fontSize;
+
+	// Created GuiControls are add it to the list of controls
+	UIElementsList.push_back(uiElement);
+
+	return uiElement;
 }
 
 bool UIManager::Update(float dt)

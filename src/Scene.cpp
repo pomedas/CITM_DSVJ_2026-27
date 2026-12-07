@@ -47,7 +47,9 @@ bool Scene::Start()
 	CreateEntitiesFromMap();
 
 	// L16: TODO 1: Create a button through the UIManager, with this scene as its observer
-	// ..
+	startButton = std::dynamic_pointer_cast<UIButton>(
+		Engine::GetInstance().uiManager.get()->CreateUIElement(
+			UIElementType::BUTTON, 1, "My Button", { 100, 100, 120, 40 }, this,15));
 
 	return true;
 }
@@ -244,5 +246,7 @@ void Scene::LoadState()
 // L16: TODO 5: Handle the UI events of this scene
 bool Scene::OnUIMouseClickEvent(UIElement* uiElement)
 {
+	LOG("UI element %d clicked", uiElement->id);
+
 	return true;
 }

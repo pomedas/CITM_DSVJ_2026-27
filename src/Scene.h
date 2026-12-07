@@ -53,5 +53,5 @@ private:
 	void LoadState();
 
 	// L16: TODO 1: declare a button, created through the UIManager
-	// ..
+	std::shared_ptr<UIButton> startButton;
 };

@@ -1,11 +1,10 @@
-# L16 — UI System
+# L16 — UI System (Solution)
 
 **Video Game Development (804237 DESVJ) · CITM UPC**
 
-Builds on `L15_Load_Save_Solution`. Today the game gets its first piece of user
-interface: a button with a label, drawn on top of the game, that tells the
-`Scene` when it is clicked. Check `L16_UI_System_Solution` once you're done, or
-if you get stuck.
+The completed version of `L16_UI_System`. Builds on `L15_Load_Save_Solution`. All
+the TODOs are filled in: there is a button on the screen, it changes colour with
+the mouse, and clicking it writes a message in the log.
 
 ## The idea
 
@@ -38,24 +37,25 @@ The font is *Kenney Future*, CC0 (see `Assets/Fonts/License.txt`).
 
 | Key | What it does |
 |---|---|
-| **Left click** | on the button: click it. Anywhere on the map: move the enemy (L13) |
+| **Left click** | on the button: click it. On the map: move the enemy (L13) |
 | **F1** | physics debug draw |
 | **F5** / **F6** | save / load the game |
 | **R**, **J**, **K**, **B**, **N**, **M** | the L13 pathfinding keys, unchanged |
 | **Esc** | quit |
 
-## The TODOs
+## What each TODO does
 
-| Marker | File | What to write |
+| Marker | File | Answer |
 |---|---|---|
-| `L16: TODO 1` | `Scene.h`, `Scene.cpp` `Start()` | Declare a button and create it, with the `Scene` as observer |
-| `L16: TODO 2` | `UIManager.cpp` `CreateUIElement()` | Create the element and keep it in the list |
-| `L16: TODO 3` | `UIButton.cpp` `Update()` | The state of the button, from the mouse |
-| `L16: TODO 4` | `UIButton.cpp` `Draw()` | Draw the rectangle of each state |
-| `L16: TODO 5` | `UIButton.cpp` `Update()`, `Scene.cpp` `OnUIMouseClickEvent()` | Detect the click, notify the observer and react to it |
-| `L16: TODO 6` | `UIButton.cpp` `Draw()` | Write the label with `Render::DrawText()` |
+| `L16: TODO 1` | `Scene.h`, `Scene.cpp` `Start()` | A `std::shared_ptr<UIButton>` member, filled by casting what `CreateUIElement()` returns, with `this` as observer |
+| `L16: TODO 2` | `UIManager.cpp` `CreateUIElement()` | A `switch` on the type creates a `UIButton`, then sets `observer` and `fontSize` and pushes it into `UIElementsList` |
+| `L16: TODO 3` | `UIButton.cpp` `Update()` | Hit test against `bounds`: `FOCUSED`, `PRESSED` while held, `NORMAL` outside |
+| `L16: TODO 4` | `UIButton.cpp` `Draw()` | A `switch` on the state draws the rectangle |
+| `L16: TODO 5` | `UIButton.cpp` `Update()`, `Scene.cpp` `OnUIMouseClickEvent()` | `NotifyObserver()` on release inside the bounds; the `Scene` logs the id |
+| `L16: TODO 6` | `UIButton.cpp` `Draw()` | The label is centred with `GetTextSize()` and written with `DrawText()` |
 
-After TODO 4 you see the button, without its label until TODO 6.
+Also in this branch, without a TODO: `Enemy.cpp` asks
+`UIManager::IsMouseOverUI()`, so a click on the button no longer moves the enemy.
 
 Given, not written by students:
 
@@ -91,8 +91,10 @@ Once the TODOs are done:
   `OnUIMouseClickEvent()`.
 - Make the button save the game, like **F5**.
 - Put one button into the `DISABLED` state. What changes?
-- Clicking the button also moves the enemy. Why? Stop it with
-  `UIManager::IsMouseOverUI()`.
+- Why does the enemy need to ask `IsMouseOverUI()`? Why is it not enough for the
+  button to remember that it was clicked?
+- Compare this branch against `L16_UI_System`: the diff should be the TODO
+  bodies, `Enemy.cpp` and this README.
 
 ## Reference
 
