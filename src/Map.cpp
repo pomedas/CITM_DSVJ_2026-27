@@ -82,6 +82,15 @@ bool Map::CleanUp()
 	// L07: TODO 2: Clear the layers
 	mapData.layers.clear();
 
+	// L17: Clear the object layers, or the next map would also create these entities
+	mapData.objectGroups.clear();
+
+	// L17: Destroy the colliders, or they would stay in the physics world
+	for (PhysBody* body : colliderList) {
+		Engine::GetInstance().physics->DeletePhysBody(body);
+	}
+	colliderList.clear();
+
 	return true;
 }
 
@@ -206,6 +215,7 @@ bool Map::Load(std::string path, std::string fileName)
 																							mapData.tileHeight, 
 																							bodyType::STATIC);
 							body->ctype = ColliderType::PLATFORM;
+							colliderList.push_back(body);
 						}
 					}
 				}

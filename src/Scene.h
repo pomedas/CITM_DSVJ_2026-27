@@ -6,6 +6,12 @@
 class Entity;
 class UIButton;
 
+// L17: TODO 1: Create an enum to handle scene identifiers.
+enum class SceneID
+{
+	// ..
+};
+
 class Scene : public Module
 {
 public:
@@ -39,7 +45,16 @@ public:
 	// L16: TODO 5: handle the UI events of this scene
 	bool OnUIMouseClickEvent(UIElement* uiElement);
 
+	// L17: TODO 2: Define functions to handle scene changes
+
 private:
+
+	// L17: TODO 3: Define specific function for main menu scene: Load, Unload, Handle UI events
+
+	// L17: TODO 4: Define specific functions for level1 scene: Load, Unload, Update, PostUpdate
+
+	// L17: TODO 5: Define specific functions for level2 scene: Load, Unload, Update
+
 	// L15: Create an entity of this class (as written in the map / save file) at (x, y)
 	std::shared_ptr<Entity> CreateEntity(const std::string& className, float x, float y);
 
@@ -52,6 +67,7 @@ private:
 	// L15: TODO 4: Rebuild the game from savegame.xml
 	void LoadState();
 
-	// L16: TODO 1: declare a button, created through the UIManager
-	std::shared_ptr<UIButton> startButton;
+	// L17: TODO 1: Declare the scene that is running now (currentScene), starting at the main menu
+	// ..
+
 };

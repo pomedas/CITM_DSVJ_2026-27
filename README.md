@@ -1,102 +1,78 @@
-# L16 — UI System (Solution)
+# L17 — Scene Manager
 
 **Video Game Development (804237 DESVJ) · CITM UPC**
 
-The completed version of `L16_UI_System`. Builds on `L15_Load_Save_Solution`. All
-the TODOs are filled in: there is a button on the screen, it changes colour with
-the mouse, and clicking it writes a message in the log.
+Builds on `L16_UI_System_Solution`. Until now the game is a single level that
+starts straight away. Today it gets a main menu and a second level. Check
+`L17_SceneManager_Solution` once you're done, or if you get stuck.
+
+As it comes, the branch runs like L16, without the button: its creation is
+commented out in `Scene::Start()`, ready to move to the main menu. The menu and
+the keys **0**, **1** and **2** appear as you complete the TODOs.
 
 ## The idea
 
-> **The element knows how it looks. The module that created it knows what it means.**
+> **One `Scene` module, one `SceneID`, and a condition for each scene.**
 
-- **`UIManager` owns the elements.** It is a module, like the `EntityManager`: it
-  creates them, updates them and draws them.
-- **`UIElement` is the base class, `UIButton` the first control.** Logic goes in
-  `Update()`, rendering in `Draw()`, the same split as the entities.
-- **The observer.** `CreateUIElement()` receives a `Module*`. When the button is
-  clicked it calls `OnUIMouseClickEvent()` on that module. The button does not
-  know what the `Scene` will do, and the `Scene` does not look at the mouse.
-- **The UI is in screen space.** It does not move with the camera. The mouse
-  position is already divided by the window scale, so it is compared with the
-  bounds as it is.
-- **Registration order is draw order.** `uiManager` is registered after the
-  modules that draw the game and before `render`.
+- **`currentScene`** says what is running. `Update()`, `PostUpdate()` and the UI
+  events look at it and call the functions of that scene.
+- **Every scene has a `Load` and an `Unload`.** `Load` creates its music, map,
+  entities and buttons. `Unload` destroys everything `Load` created.
+- **`ChangeScene()` is always the same:** unload, change the id, load.
+- **The change is deferred.** A click arrives while the `UIManager` is walking its
+  list of elements. Changing scene there would clear the list under its feet, so
+  the scene only writes down the request, and `PostUpdate()` applies it.
 
-## Text
+| Scene | Music | Content |
+|---|---|---|
+| `MAIN_MENU` | `retro-gaming-short-248416.wav` | the **Play** button |
+| `LEVEL1` | `level-iv-339695.wav` | `MapTemplate.tmx` and its entities |
+| `LEVEL2` | `that-8-bit-music-322062.wav` | `MapTemplateLevel2.tmx` and its entities |
 
-SDL cannot write text by itself: this branch adds **SDL3_ttf**. A font file is
-turned into an image of the text, which is drawn like any other texture.
-
-- The font path is in `config.xml`, under `<render>`.
-- The font **size** is a parameter: each element can have its own.
-- The **natural size** of a text is the size of that image. It depends on the
-  words and on the font size. `GetTextSize()` returns it before drawing.
-
-The font is *Kenney Future*, CC0 (see `Assets/Fonts/License.txt`).
+## Keys
 
 | Key | What it does |
 |---|---|
-| **Left click** | on the button: click it. On the map: move the enemy (L13) |
+| **Left click** | on **Play**: start. On the map: move the enemy (L13) |
+| **1** | in level 2: go to level 1 |
+| **2** | in level 1: go to level 2 |
+| **0** | in a level: back to the main menu |
 | **F1** | physics debug draw |
-| **F5** / **F6** | save / load the game |
+| **F5** / **F6** | in a level: save / load the game |
 | **R**, **J**, **K**, **B**, **N**, **M** | the L13 pathfinding keys, unchanged |
 | **Esc** | quit |
 
-## What each TODO does
+Use the number row, not the numeric keypad.
 
-| Marker | File | Answer |
+## The TODOs
+
+| Marker | File | What to write |
 |---|---|---|
-| `L16: TODO 1` | `Scene.h`, `Scene.cpp` `Start()` | A `std::shared_ptr<UIButton>` member, filled by casting what `CreateUIElement()` returns, with `this` as observer |
-| `L16: TODO 2` | `UIManager.cpp` `CreateUIElement()` | A `switch` on the type creates a `UIButton`, then sets `observer` and `fontSize` and pushes it into `UIElementsList` |
-| `L16: TODO 3` | `UIButton.cpp` `Update()` | Hit test against `bounds`: `FOCUSED`, `PRESSED` while held, `NORMAL` outside |
-| `L16: TODO 4` | `UIButton.cpp` `Draw()` | A `switch` on the state draws the rectangle |
-| `L16: TODO 5` | `UIButton.cpp` `Update()`, `Scene.cpp` `OnUIMouseClickEvent()` | `NotifyObserver()` on release inside the bounds; the `Scene` logs the id |
-| `L16: TODO 6` | `UIButton.cpp` `Draw()` | The label is centred with `GetTextSize()` and written with `DrawText()` |
+| `L17: TODO 1` | `Scene.h` | The values of `SceneID`, and a `currentScene` member |
+| `L17: TODO 2` | `Scene.h`, `Scene.cpp` | `LoadScene()`, `UnloadCurrentScene()`, `ChangeScene()`, the first load in `Start()`, and the conditions on `currentScene` in `Update()`, `PostUpdate()` and the UI event |
+| `L17: TODO 3` | `Scene.h`, `Scene.cpp` | The main menu: music, the **Play** button, its click, and the deferred change in `PostUpdate()` with the two members it needs: the requested scene and a flag |
+| `L17: TODO 4` | `Scene.h`, `Scene.cpp` | Level 1: load, unload, camera keys in `UpdateLevel1()`, scene and save keys in `PostUpdateLevel1()` |
+| `L17: TODO 5` | `Scene.h`, `Scene.cpp` | Level 2, with the same four functions |
 
-Also in this branch, without a TODO: `Enemy.cpp` asks
-`UIManager::IsMouseOverUI()`, so a click on the button no longer moves the enemy.
+You declare the functions in `Scene.h` and write them in `Scene.cpp`, under the
+heading with the same TODO number.
 
-Given, not written by students:
+The game starts in the main menu after TODO 3, and **Play** works after TODO 4.
 
-- `UIElement.h`, and the declarations and empty classes of `UIButton` and
-  `UIManager`.
-- `Module::OnUIMouseClickEvent()`, and the `uiManager` module in `Engine`.
-- `Render`: loading and closing the font, `DrawText()`, `GetTextSize()` and
-  `SetFontSize()`.
-- `UIManager::IsMouseOverUI()`, which tells whether the mouse is on the UI.
-- `vcpkg.json` (adds `sdl3-ttf`), `config.xml`, the font and the project files.
+## Given, not written by students
+
+- `Map::CleanUp()` destroys the colliders and clears the object layers.
+- `UIManager::CleanUp()` empties its list of elements.
+- The level 2 map and the two new music files.
 
 ## Build
 
-Open `PlatformGame.sln`, select **x64**, build and run. The first build takes a
-few minutes: vcpkg compiles SDL3_ttf and FreeType.
-
-Once the TODOs are done:
-
-1. Move the mouse over the button, then hold the left button. It has three colours.
-2. Release over the button. The log shows the id.
-3. Press on the button, move away and release. Nothing is logged.
-4. Walk with the player. The button stays where it is on the screen.
-5. Set `scale="2"` in `config.xml`. The button and its label grow together.
-
-## Read the code
-
-`UIElement::NotifyObserver()` and `Module::OnUIMouseClickEvent()`. Then
-`Render::DrawText()`: how a string ends up on the screen.
+Open `PlatformGame.sln`, select **x64**, build and run.
 
 ## Homework
 
-- Add a second button with another id and font size, and tell them apart in
-  `OnUIMouseClickEvent()`.
-- Make the button save the game, like **F5**.
-- Put one button into the `DISABLED` state. What changes?
-- Why does the enemy need to ask `IsMouseOverUI()`? Why is it not enough for the
-  button to remember that it was clicked?
-- Compare this branch against `L16_UI_System`: the diff should be the TODO
-  bodies, `Enemy.cpp` and this README.
-
-## Reference
-
-- SDL3_ttf — <https://wiki.libsdl.org/SDL3_ttf>
-- Kenney Fonts — <https://kenney.nl/assets/kenney-fonts>
+- Add an intro screen that goes to the main menu after three seconds.
+- Make **F6** change to the level that was saved before loading it. The map name
+  is in `<scene map="...">`; see the comment in `Scene::LoadState()`.
+- Add a **Load game** button to the main menu.
+- Keep the player's score when changing level. Where would you store it?

@@ -3,10 +3,12 @@
 #include "Module.h"
 #include "Vector2D.h"
 #include <SDL3/SDL_rect.h>
+#include <list>
 #include <string>
 #include <vector>
 
 struct SDL_Texture;
+class PhysBody;
 
 // L09: TODO 5: Define properties struct
 struct Properties
@@ -173,6 +175,9 @@ private:
 
 	// L06: TODO 1: Declare a MapData member to hold the parsed map
 	MapData mapData;
+
+	// L17: The colliders built from this map, destroyed with it
+	std::list<PhysBody*> colliderList;
 
 	// L09: TODO 8: Create colliders from map metadata
 	int colliderGid = 49; // The gid of the tile that represents a collider in the tileset

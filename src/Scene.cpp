@@ -37,6 +37,9 @@ bool Scene::Awake()
 // Called before the first frame
 bool Scene::Start()
 {
+	// L17: TODO 2: Everything below belongs to a scene. Move it to LoadMainMenu() and
+	// LoadLevel1(), and load the first scene here with LoadScene()
+
 	// play music in loop
 	Engine::GetInstance().audio->PlayMusic("Assets/Audio/Music/level-iv-339695.wav", 2.0f, true);
 
@@ -47,9 +50,8 @@ bool Scene::Start()
 	CreateEntitiesFromMap();
 
 	// L16: TODO 1: Create a button through the UIManager, with this scene as its observer
-	startButton = std::dynamic_pointer_cast<UIButton>(
-		Engine::GetInstance().uiManager.get()->CreateUIElement(
-			UIElementType::BUTTON, 1, "My Button", { 100, 100, 120, 40 }, this,15));
+	//Engine::GetInstance().uiManager.get()->CreateUIElement(
+	//	UIElementType::BUTTON, 1, "My Button", { 100, 100, 120, 40 }, this,15);
 
 	return true;
 }
@@ -81,6 +83,12 @@ bool Scene::Update(float dt)
 	if(Engine::GetInstance().input->GetKey(SDL_SCANCODE_RIGHT) == KEY_REPEAT)
 		Engine::GetInstance().render->camera.x += camSpeed * dt;
 
+	// L17: TODO 2: add a condition to execute code according to the currentScene variable
+	// ..
+
+	// L17: TODO 4 / TODO 5: The camera keys above belong to the levels.
+	// Move them to UpdateLevel1() and UpdateLevel2()
+
 	return true;
 }
 
@@ -89,6 +97,12 @@ bool Scene::PostUpdate()
 {
 	bool ret = true;
 
+	// L17: TODO 2: add a condition to execute code according to the currentScene variable
+	// ..
+
+	// L17: TODO 4 / TODO 5: The two keys below belong to the levels.
+	// Move them to PostUpdateLevel1() and PostUpdateLevel2(), with the keys that change scene
+
 	// L15: TODO 3: F5 saves the game
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_F5) == KEY_DOWN)
 		SaveState();
@@ -96,6 +110,10 @@ bool Scene::PostUpdate()
 	// L15: TODO 4: F6 loads the game
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_F6) == KEY_DOWN)
 		LoadState();
+
+	// L17: TODO 3: Deferred: a UI event arrives while the UI list is being iterated, so we change scene here.
+	// If a change was requested, apply it with ChangeScene()
+	// ..
 
 	if(Engine::GetInstance().input->GetKey(SDL_SCANCODE_ESCAPE) == KEY_DOWN)
 		ret = false;
@@ -233,10 +251,15 @@ void Scene::LoadState()
 		return;
 	}
 
+	pugi::xml_node root = saveFile.child("savegame");
+
+	// L17: Next steps: If the game was saved in another level, change to that scene first.
+	// The map name is in <scene map="...">
+	// ..
+
 	// Destroy all entities in the world, then build it again from the file
 	Engine::GetInstance().entityManager->DestroyAll();
 
-	pugi::xml_node root = saveFile.child("savegame");
 	for (pugi::xml_node entityNode = root.child("entities").child("entity"); entityNode; entityNode = entityNode.next_sibling("entity"))
 	{
 		CreateEntity(entityNode.attribute("class").as_string(), entityNode.attribute("x").as_float(), entityNode.attribute("y").as_float());
@@ -246,7 +269,36 @@ void Scene::LoadState()
 // L16: TODO 5: Handle the UI events of this scene
 bool Scene::OnUIMouseClickEvent(UIElement* uiElement)
 {
+	// L17: TODO 2: add a condition to execute code according to the currentScene variable
+
 	LOG("UI element %d clicked", uiElement->id);
+
+	// L17: TODO 3: Forward the event to the current scene
+	// ..
 
 	return true;
 }
+
+// *********************************************
+// Scene change functions
+// *********************************************
+
+// L17: TODO 2: Define functions to handle scene changes
+
+// *********************************************
+// MAIN MENU functions
+// *********************************************
+
+// L17: TODO 3: Define specific function for main menu scene: Load, Unload, Handle UI events
+
+// *********************************************
+// Level 1 functions
+// *********************************************
+
+// L17: TODO 4: Define specific functions for level1 scene: Load, Unload, Update, PostUpdate
+
+// *********************************************
+// Level 2 functions
+// *********************************************
+
+// L17: TODO 5: Define specific functions for level2 scene: Load, Unload, Update

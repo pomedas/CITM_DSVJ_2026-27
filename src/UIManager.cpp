@@ -88,5 +88,8 @@ bool UIManager::CleanUp()
 		uiElement->CleanUp();
 	}
 
+	// L17: Remove them too, or they would keep drawing over the next scene
+	UIElementsList.clear();
+
 	return true;
 }
