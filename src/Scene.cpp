@@ -37,21 +37,7 @@ bool Scene::Awake()
 // Called before the first frame
 bool Scene::Start()
 {
-	// L17: TODO 2: Everything below belongs to a scene. Move it to LoadMainMenu() and
-	// LoadLevel1(), and load the first scene here with LoadScene()
-
-	// play music in loop
-	Engine::GetInstance().audio->PlayMusic("Assets/Audio/Music/level-iv-339695.wav", 2.0f, true);
-
-	// L06: TODO 7: Load the map through the map module
-	Engine::GetInstance().map->Load("Assets/Maps/", "MapTemplate.tmx");
-
-	// L15: TODO 2: Remove calls to instantiate entity and call CreateEntitiesFromMap()
-	CreateEntitiesFromMap();
-
-	// L16: TODO 1: Create a button through the UIManager, with this scene as its observer
-	//Engine::GetInstance().uiManager.get()->CreateUIElement(
-	//	UIElementType::BUTTON, 1, "My Button", { 100, 100, 120, 40 }, this,15);
+	LoadScene(SceneID::MAIN_MENU);
 
 	return true;
 }
@@ -65,29 +51,20 @@ bool Scene::PreUpdate()
 // Called each loop iteration
 bool Scene::Update(float dt)
 {
-	// L03: TODO 3: Make the camera movement independent of framerate.
-	//   - Declare a camSpeed of 200.0f (pixels per second).
-	//   - Multiply camSpeed by dt before adding/subtracting it below.
-	//   - camera.x / camera.y are float (SDL_FRect), so just assign the result.
-	float camSpeed = 200.0f;
-
-	if(Engine::GetInstance().input->GetKey(SDL_SCANCODE_UP) == KEY_REPEAT)
-		Engine::GetInstance().render->camera.y -= camSpeed * dt;
-
-	if(Engine::GetInstance().input->GetKey(SDL_SCANCODE_DOWN) == KEY_REPEAT)
-		Engine::GetInstance().render->camera.y += camSpeed * dt;
-
-	if(Engine::GetInstance().input->GetKey(SDL_SCANCODE_LEFT) == KEY_REPEAT)
-		Engine::GetInstance().render->camera.x -= camSpeed * dt;
-
-	if(Engine::GetInstance().input->GetKey(SDL_SCANCODE_RIGHT) == KEY_REPEAT)
-		Engine::GetInstance().render->camera.x += camSpeed * dt;
-
 	// L17: TODO 2: add a condition to execute code according to the currentScene variable
-	// ..
 
-	// L17: TODO 4 / TODO 5: The camera keys above belong to the levels.
-	// Move them to UpdateLevel1() and UpdateLevel2()
+	if(currentScene == SceneID::MAIN_MENU)
+	{
+
+	}
+	else if (currentScene == SceneID::LEVEL1) 
+	{
+		UpdateLevel1(dt);
+	}
+	else if (currentScene == SceneID::LEVEL2)
+	{
+		UpdateLevel2(dt);
+	}
 
 	return true;
 }
@@ -98,22 +75,27 @@ bool Scene::PostUpdate()
 	bool ret = true;
 
 	// L17: TODO 2: add a condition to execute code according to the currentScene variable
-	// ..
-
-	// L17: TODO 4 / TODO 5: The two keys below belong to the levels.
-	// Move them to PostUpdateLevel1() and PostUpdateLevel2(), with the keys that change scene
-
-	// L15: TODO 3: F5 saves the game
-	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_F5) == KEY_DOWN)
-		SaveState();
-
-	// L15: TODO 4: F6 loads the game
-	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_F6) == KEY_DOWN)
-		LoadState();
+	if (currentScene == SceneID::MAIN_MENU)
+	{
+		// Call post update for the main menu scene
+	}
+	else if (currentScene == SceneID::LEVEL1) 
+	{
+		// Call post update for the level 1 scene
+		PostUpdateLevel1();
+	}
+	else if (currentScene == SceneID::LEVEL2)
+	{
+		// Call post update for the level 2 scene
+		PostUpdateLevel2();
+	}
 
 	// L17: TODO 3: Deferred: a UI event arrives while the UI list is being iterated, so we change scene here.
-	// If a change was requested, apply it with ChangeScene()
-	// ..
+	// If a change was requested, apply it with ChangeScene() and return
+	if (sceneChangeRequested) {
+		sceneChangeRequested = false;
+		ChangeScene(pendingScene);
+	}
 
 	if(Engine::GetInstance().input->GetKey(SDL_SCANCODE_ESCAPE) == KEY_DOWN)
 		ret = false;
@@ -274,7 +256,18 @@ bool Scene::OnUIMouseClickEvent(UIElement* uiElement)
 	LOG("UI element %d clicked", uiElement->id);
 
 	// L17: TODO 3: Forward the event to the current scene
-	// ..
+	if(currentScene == SceneID::MAIN_MENU)
+	{
+		HandleMainMenuUIEvents(uiElement);
+	}
+	else if(currentScene == SceneID::LEVEL1)
+	{
+		// Handle level 1 UI events
+	}
+	else if(currentScene == SceneID::LEVEL2)
+	{
+		// Handle level 2 UI events
+	}
 
 	return true;
 }
@@ -283,22 +276,195 @@ bool Scene::OnUIMouseClickEvent(UIElement* uiElement)
 // Scene change functions
 // *********************************************
 
-// L17: TODO 2: Define functions to handle scene changes
+// L17: TODO 2: Define functions to handle scene chnages. 
+
+void Scene::LoadScene(SceneID newScene) {
+
+	if(newScene == SceneID::MAIN_MENU)
+	{
+		LoadMainMenu();
+	}
+	else if(newScene == SceneID::LEVEL1)
+	{
+		LoadLevel1();
+	}
+	else if(newScene == SceneID::LEVEL2)
+	{
+		LoadLevel2();
+	}
+
+	currentScene = newScene;
+}
+
+void Scene::ChangeScene(SceneID newScene) {
+	UnloadCurrentScene();
+	currentScene = newScene;
+	LoadScene(currentScene);
+}
+
+void Scene::UnloadCurrentScene() {
+
+	if(currentScene == SceneID::MAIN_MENU)
+	{
+		UnloadMainMenu();
+	}
+	else if(currentScene == SceneID::LEVEL1)
+	{
+		UnloadLevel1();
+	}
+	else if(currentScene == SceneID::LEVEL2)
+	{
+		UnloadLevel2();
+	}
+
+}
 
 // *********************************************
 // MAIN MENU functions
 // *********************************************
 
 // L17: TODO 3: Define specific function for main menu scene: Load, Unload, Handle UI events
+void Scene::LoadMainMenu() {
+	// play music in loop
+	Engine::GetInstance().audio->PlayMusic("Assets/Audio/Music/retro-gaming-short-248416.wav");
+
+	std::dynamic_pointer_cast<UIButton>(
+		Engine::GetInstance().uiManager->CreateUIElement(
+			UIElementType::BUTTON, 1, "Play", { 580, 340, 120, 40 }, this));
+}
+void Scene::UnloadMainMenu() {
+	Engine::GetInstance().uiManager->CleanUp();
+}
+
+void Scene::HandleMainMenuUIEvents(UIElement* uiElement) {
+	// The Play button
+	if (uiElement->id == 1)
+	{
+		pendingScene = SceneID::LEVEL1;
+		sceneChangeRequested = true;
+	}
+}
 
 // *********************************************
 // Level 1 functions
 // *********************************************
 
 // L17: TODO 4: Define specific functions for level1 scene: Load, Unload, Update, PostUpdate
+void Scene::LoadLevel1() {
+	// play music in loop
+	Engine::GetInstance().audio->PlayMusic("Assets/Audio/Music/level-iv-339695.wav", 2.0f, true);
+
+	// L06: TODO 7: Load the map through the map module
+	Engine::GetInstance().map->Load("Assets/Maps/", "MapTemplate.tmx");
+
+	// L15: TODO 2: Remove calls to instantiate entity and call CreateEntitiesFromMap()
+	CreateEntitiesFromMap();
+}
+
+void Scene::UnloadLevel1() {
+	Engine::GetInstance().uiManager->CleanUp();
+	Engine::GetInstance().entityManager->DestroyAll();
+	Engine::GetInstance().map->CleanUp();
+}
+
+void Scene::UpdateLevel1(float dt) {
+
+	// L03: TODO 3: Make the camera movement independent of framerate.
+	//   - Declare a camSpeed of 200.0f (pixels per second).
+	//   - Multiply camSpeed by dt before adding/subtracting it below.
+	//   - camera.x / camera.y are float (SDL_FRect), so just assign the result.
+
+	float camSpeed = 200.0f;
+
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_UP) == KEY_REPEAT)
+		Engine::GetInstance().render->camera.y -= camSpeed * dt;
+
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_DOWN) == KEY_REPEAT)
+		Engine::GetInstance().render->camera.y += camSpeed * dt;
+
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_LEFT) == KEY_REPEAT)
+		Engine::GetInstance().render->camera.x -= camSpeed * dt;
+
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_RIGHT) == KEY_REPEAT)
+		Engine::GetInstance().render->camera.x += camSpeed * dt;
+}
+
+void Scene::PostUpdateLevel1() {
+
+	// L15: TODO 3: F5 saves the game
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_F5) == KEY_DOWN)
+		SaveState();
+
+	// L15: TODO 4: F6 loads the game
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_F6) == KEY_DOWN)
+		LoadState();
+
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_0) == KEY_DOWN)
+	{
+		pendingScene = SceneID::MAIN_MENU;
+		sceneChangeRequested = true;
+	}
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_2) == KEY_DOWN)
+	{
+		pendingScene = SceneID::LEVEL2;
+		sceneChangeRequested = true;
+	}
+}
 
 // *********************************************
 // Level 2 functions
 // *********************************************
 
 // L17: TODO 5: Define specific functions for level2 scene: Load, Unload, Update
+
+void Scene::LoadLevel2() {
+	Engine::GetInstance().audio->PlayMusic("Assets/Audio/Music/that-8-bit-music-322062.wav", 2.0f, true);
+	Engine::GetInstance().map->Load("Assets/Maps/", "MapTemplateLevel2.tmx");
+	CreateEntitiesFromMap();
+}
+
+void Scene::UnloadLevel2() {
+	Engine::GetInstance().uiManager->CleanUp();
+	Engine::GetInstance().entityManager->DestroyAll();
+	Engine::GetInstance().map->CleanUp();
+}
+
+void Scene::UpdateLevel2(float dt) {
+
+	float camSpeed = 200.0f;
+
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_UP) == KEY_REPEAT)
+		Engine::GetInstance().render->camera.y -= camSpeed * dt;
+
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_DOWN) == KEY_REPEAT)
+		Engine::GetInstance().render->camera.y += camSpeed * dt;
+
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_LEFT) == KEY_REPEAT)
+		Engine::GetInstance().render->camera.x -= camSpeed * dt;
+
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_RIGHT) == KEY_REPEAT)
+		Engine::GetInstance().render->camera.x += camSpeed * dt;
+}
+
+void Scene::PostUpdateLevel2() {
+
+	// L15: TODO 3: F5 saves the game
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_F5) == KEY_DOWN)
+		SaveState();
+
+	// L15: TODO 4: F6 loads the game
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_F6) == KEY_DOWN)
+		LoadState();
+
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_0) == KEY_DOWN)
+	{
+		pendingScene = SceneID::MAIN_MENU;
+		sceneChangeRequested = true;
+	}
+
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_1) == KEY_DOWN)
+	{
+		pendingScene = SceneID::LEVEL1;
+		sceneChangeRequested = true;
+	}
+}

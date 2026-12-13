@@ -1,14 +1,10 @@
-# L17 — Scene Manager
+# L17 — Scene Manager (Solution)
 
 **Video Game Development (804237 DESVJ) · CITM UPC**
 
-Builds on `L16_UI_System_Solution`. Until now the game is a single level that
-starts straight away. Today it gets a main menu and a second level. Check
-`L17_SceneManager_Solution` once you're done, or if you get stuck.
-
-As it comes, the branch runs like L16, without the button: its creation is
-commented out in `Scene::Start()`, ready to move to the main menu. The menu and
-the keys **0**, **1** and **2** appear as you complete the TODOs.
+The completed version of `L17_SceneManager`. Builds on `L16_UI_System_Solution`.
+The game starts in a main menu, **Play** opens level 1, and you can move between
+the two levels and the menu.
 
 ## The idea
 
@@ -44,20 +40,15 @@ the keys **0**, **1** and **2** appear as you complete the TODOs.
 
 Use the number row, not the numeric keypad.
 
-## The TODOs
+## What each TODO does
 
-| Marker | File | What to write |
+| Marker | File | Answer |
 |---|---|---|
-| `L17: TODO 1` | `Scene.h` | The values of `SceneID`, and a `currentScene` member |
+| `L17: TODO 1` | `Scene.h` | The values of `SceneID`, and the `currentScene` member |
 | `L17: TODO 2` | `Scene.h`, `Scene.cpp` | `LoadScene()`, `UnloadCurrentScene()`, `ChangeScene()`, the first load in `Start()`, and the conditions on `currentScene` in `Update()`, `PostUpdate()` and the UI event |
-| `L17: TODO 3` | `Scene.h`, `Scene.cpp` | The main menu: music, the **Play** button, its click, and the deferred change in `PostUpdate()` with the two members it needs: the requested scene and a flag |
+| `L17: TODO 3` | `Scene.h`, `Scene.cpp` | The main menu: music, the **Play** button, its click, and the deferred change in `PostUpdate()` with `pendingScene` and `sceneChangeRequested` |
 | `L17: TODO 4` | `Scene.h`, `Scene.cpp` | Level 1: load, unload, camera keys in `UpdateLevel1()`, scene and save keys in `PostUpdateLevel1()` |
 | `L17: TODO 5` | `Scene.h`, `Scene.cpp` | Level 2, with the same four functions |
-
-You declare the functions in `Scene.h` and write them in `Scene.cpp`, under the
-heading with the same TODO number.
-
-The game starts in the main menu after TODO 3, and **Play** works after TODO 4.
 
 ## Given, not written by students
 

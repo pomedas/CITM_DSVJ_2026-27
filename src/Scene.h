@@ -9,7 +9,9 @@ class UIButton;
 // L17: TODO 1: Create an enum to handle scene identifiers.
 enum class SceneID
 {
-	// ..
+	MAIN_MENU,
+	LEVEL1,
+	LEVEL2
 };
 
 class Scene : public Module
@@ -46,14 +48,28 @@ public:
 	bool OnUIMouseClickEvent(UIElement* uiElement);
 
 	// L17: TODO 2: Define functions to handle scene changes
+	void LoadScene(SceneID newScene);
+	void ChangeScene(SceneID newScene);
+	void UnloadCurrentScene();
 
 private:
 
 	// L17: TODO 3: Define specific function for main menu scene: Load, Unload, Handle UI events
+	void LoadMainMenu();
+	void UnloadMainMenu();
+	void HandleMainMenuUIEvents(UIElement* uiElement);
 
 	// L17: TODO 4: Define specific functions for level1 scene: Load, Unload, Update, PostUpdate
+	void LoadLevel1();
+	void UnloadLevel1();
+	void UpdateLevel1(float dt);
+	void PostUpdateLevel1();
 
 	// L17: TODO 5: Define specific functions for level2 scene: Load, Unload, Update
+	void LoadLevel2();
+	void UnloadLevel2();
+	void UpdateLevel2(float dt);
+	void PostUpdateLevel2();
 
 	// L15: Create an entity of this class (as written in the map / save file) at (x, y)
 	std::shared_ptr<Entity> CreateEntity(const std::string& className, float x, float y);
@@ -68,6 +84,9 @@ private:
 	void LoadState();
 
 	// L17: TODO 1: Declare the scene that is running now (currentScene), starting at the main menu
-	// ..
+	SceneID currentScene = SceneID::MAIN_MENU;
+
+	SceneID pendingScene = SceneID::MAIN_MENU;
+	bool sceneChangeRequested = false;
 
 };
