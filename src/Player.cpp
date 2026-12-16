@@ -53,6 +53,8 @@ bool Player::Start()
 
 bool Player::Update(float dt)
 {
+	// L18: TODO 4: Profile the cost of the player update
+
 	// L08: TODO 5: Add physics to the player - updated player position using physics
 
 	velocity = Engine::GetInstance().physics->GetLinearVelocity(pbody);

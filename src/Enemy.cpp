@@ -59,6 +59,8 @@ bool Enemy::Start() {
 
 bool Enemy::Update(float dt)
 {
+	// L18: TODO 4: Profile the cost of the enemy update
+
 	// Position comes from the physics body
 	int x, y;
 	pbody->GetPosition(x, y);
@@ -85,6 +87,7 @@ bool Enemy::Draw()
 }
 
 void Enemy::PerformPathfinding() {
+	// L18: TODO 4: Profile the cost of the pathfinding of this enemy
 
 	// Pathfinding testing inputs
 

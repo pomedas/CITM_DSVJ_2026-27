@@ -33,6 +33,8 @@ bool Item::Start() {
 
 bool Item::Update(float dt)
 {
+	// L18: TODO 4: Profile the cost of the item update
+
 	// L08: TODO 4: Add a physics to an item - update the position of the object from the physics.
 	int x, y;
 	pbody->GetPosition(x, y);

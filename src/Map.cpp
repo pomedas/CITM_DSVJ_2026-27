@@ -32,6 +32,8 @@ bool Map::Start()
 
 bool Map::PostUpdate()
 {
+	// L18: TODO 3: Profile the cost of drawing the map. Resize the map in Tiled and compare
+
 	bool ret = true;
 
 	if (mapLoaded) {

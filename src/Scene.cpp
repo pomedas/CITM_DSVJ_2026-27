@@ -387,6 +387,13 @@ void Scene::UpdateLevel1(float dt) {
 
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_RIGHT) == KEY_REPEAT)
 		Engine::GetInstance().render->camera.x += camSpeed * dt;
+
+	// L18: deliberate leak for the demo
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_L) == KEY_DOWN)
+	{
+		char* leak = new char[1024 * 1024];   // 1 MB, never deleted
+		leak[0] = 0;
+	}
 }
 
 void Scene::PostUpdateLevel1() {

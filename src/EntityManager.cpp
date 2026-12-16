@@ -121,6 +121,8 @@ void EntityManager::InitialisePending()
 
 bool EntityManager::Update(float dt)
 {
+	// L18: TODO 4: Profile the cost of updating the entities
+
 	InitialisePending();
 
 	bool ret = true;
@@ -152,6 +154,8 @@ bool EntityManager::Update(float dt)
 
 bool EntityManager::PostUpdate()
 {
+	// L18: TODO 4: Profile the cost of drawing the entities
+
 	bool ret = true;
 
 	// Rendering only, once every entity's Update() for this frame has run

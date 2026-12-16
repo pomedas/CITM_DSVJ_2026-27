@@ -160,6 +160,7 @@ bool Engine::Start() {
 
 // Called each loop iteration
 bool Engine::Update() {
+    // L18: TODO 1: Add the Tracy macro to mark the beginning of the main loop
 
     bool ret = true;
     PrepareUpdate();
@@ -209,12 +210,16 @@ bool Engine::CleanUp() {
 // ---------------------------------------------
 void Engine::PrepareUpdate()
 {
+    // L18: TODO 2: Add the Tracy macro to profile this function
+
     frameTime.Start();
 }
 
 // ---------------------------------------------
 void Engine::FinishUpdate()
 {
+    // L18: TODO 2: Add the Tracy macro to profile this function
+
     // L03: TODO 1: Cap the framerate of the gameloop using maxFrameDuration.
     // Compute how long this frame's work took (frameTime, in ms) and, if it
     // finished early, SDL_Delay() the difference.
@@ -278,6 +283,8 @@ void Engine::FinishUpdate()
 // Call modules before each loop iteration
 bool Engine::PreUpdate()
 {
+    // L18: TODO 2: Add the Tracy macro to profile this function
+
     //Iterates the module list and calls PreUpdate on each module
     bool result = true;
     for (const auto& module : moduleList) {
@@ -293,6 +300,8 @@ bool Engine::PreUpdate()
 // Call modules on each loop iteration
 bool Engine::DoUpdate()
 {
+    // L18: TODO 2: Add the Tracy macro to profile this function
+
     //Iterates the module list and calls Update on each module
     bool result = true;
     for (const auto& module : moduleList) {
@@ -308,6 +317,8 @@ bool Engine::DoUpdate()
 // Call modules after each loop iteration
 bool Engine::PostUpdate()
 {
+    // L18: TODO 2: Add the Tracy macro to profile this function
+
     //Iterates the module list and calls PostUpdate on each module
     bool result = true;
     for (const auto& module : moduleList) {
