@@ -5,6 +5,7 @@
 #include "Render.h"
 #include "Scene.h"
 #include "Log.h"
+#include "tracy/Tracy.hpp"
 
 Pathfinding::Pathfinding() {
     
@@ -102,6 +103,7 @@ void Pathfinding::ResetPath(Vector2D pos) {
 
 void Pathfinding::DrawPath() {
     // L18: TODO 4: Profile drawing the visited tiles, the frontier and the path
+    ZoneScoped;
 
     Vector2D point;
 	Map* map = Engine::GetInstance().map.get();
@@ -368,6 +370,7 @@ void Pathfinding::PropagateDijkstra() {
 
 void Pathfinding::PropagateAStar(ASTAR_HEURISTICS heuristic) {
     // L18: TODO 4: Profile one expansion of the search
+    ZoneScoped;
 
     // L13: TODO 2: Adapt Dijkstra algorithm for AStar. Consider the different heuristics
 

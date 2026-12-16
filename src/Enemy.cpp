@@ -11,6 +11,7 @@
 #include "Map.h"
 #include "Window.h"
 #include "UIManager.h"
+#include "tracy/Tracy.hpp"
 
 Enemy::Enemy() : Entity(EntityType::ENEMY)
 {
@@ -60,6 +61,7 @@ bool Enemy::Start() {
 bool Enemy::Update(float dt)
 {
 	// L18: TODO 4: Profile the cost of the enemy update
+	ZoneScoped;
 
 	// Position comes from the physics body
 	int x, y;
@@ -88,6 +90,7 @@ bool Enemy::Draw()
 
 void Enemy::PerformPathfinding() {
 	// L18: TODO 4: Profile the cost of the pathfinding of this enemy
+	ZoneScoped;
 
 	// Pathfinding testing inputs
 

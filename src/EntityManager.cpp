@@ -6,6 +6,7 @@
 #include "Scene.h"
 #include "Log.h"
 #include "Enemy.h"
+#include "tracy/Tracy.hpp"
 
 EntityManager::EntityManager() : Module()
 {
@@ -122,6 +123,7 @@ void EntityManager::InitialisePending()
 bool EntityManager::Update(float dt)
 {
 	// L18: TODO 4: Profile the cost of updating the entities
+	ZoneScoped;
 
 	InitialisePending();
 
@@ -155,6 +157,7 @@ bool EntityManager::Update(float dt)
 bool EntityManager::PostUpdate()
 {
 	// L18: TODO 4: Profile the cost of drawing the entities
+	ZoneScoped;
 
 	bool ret = true;
 

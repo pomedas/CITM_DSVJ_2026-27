@@ -16,6 +16,7 @@
 #include "Physics.h"
 // L16: UI Manager module
 #include "UIManager.h"
+#include "tracy/Tracy.hpp"
 
 
 // Constructor
@@ -161,6 +162,7 @@ bool Engine::Start() {
 // Called each loop iteration
 bool Engine::Update() {
     // L18: TODO 1: Add the Tracy macro to mark the beginning of the main loop
+    ZoneScoped;
 
     bool ret = true;
     PrepareUpdate();
@@ -211,7 +213,7 @@ bool Engine::CleanUp() {
 void Engine::PrepareUpdate()
 {
     // L18: TODO 2: Add the Tracy macro to profile this function
-
+    ZoneScoped;
     frameTime.Start();
 }
 
@@ -219,6 +221,7 @@ void Engine::PrepareUpdate()
 void Engine::FinishUpdate()
 {
     // L18: TODO 2: Add the Tracy macro to profile this function
+    ZoneScoped;
 
     // L03: TODO 1: Cap the framerate of the gameloop using maxFrameDuration.
     // Compute how long this frame's work took (frameTime, in ms) and, if it
@@ -284,6 +287,7 @@ void Engine::FinishUpdate()
 bool Engine::PreUpdate()
 {
     // L18: TODO 2: Add the Tracy macro to profile this function
+    ZoneScoped;
 
     //Iterates the module list and calls PreUpdate on each module
     bool result = true;
@@ -301,6 +305,7 @@ bool Engine::PreUpdate()
 bool Engine::DoUpdate()
 {
     // L18: TODO 2: Add the Tracy macro to profile this function
+    ZoneScoped;
 
     //Iterates the module list and calls Update on each module
     bool result = true;
@@ -318,6 +323,7 @@ bool Engine::DoUpdate()
 bool Engine::PostUpdate()
 {
     // L18: TODO 2: Add the Tracy macro to profile this function
+    ZoneScoped;
 
     //Iterates the module list and calls PostUpdate on each module
     bool result = true;

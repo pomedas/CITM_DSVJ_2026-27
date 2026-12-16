@@ -4,6 +4,7 @@
 #include "Map.h"
 #include "Log.h"
 #include "Physics.h"
+#include "tracy/Tracy.hpp"
 
 #include <cmath>
 #include <iterator>
@@ -33,6 +34,7 @@ bool Map::Start()
 bool Map::PostUpdate()
 {
 	// L18: TODO 3: Profile the cost of drawing the map. Resize the map in Tiled and compare
+	ZoneScoped;
 
 	bool ret = true;
 
