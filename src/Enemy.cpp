@@ -69,6 +69,8 @@ bool Enemy::Update(float dt)
 	position.setX((float)x);
 	position.setY((float)y);
 
+	// L19: TODO 5: An enemy outside the camera view is not updated
+
 	// Advance the animation
 	anims.Update(dt);
 
@@ -79,6 +81,8 @@ bool Enemy::Update(float dt)
 
 bool Enemy::Draw()
 {
+	// L19: TODO 5: An enemy outside the camera view is not drawn
+
 	SDL_Rect currentFrame = anims.GetCurrentFrame();
 	Engine::GetInstance().render->DrawTexture(texture, (int)position.getX() - texW / 2, (int)position.getY() - texH / 2, &currentFrame);
 
@@ -91,6 +95,9 @@ bool Enemy::Draw()
 void Enemy::PerformPathfinding() {
 	// L18: TODO 4: Profile the cost of the pathfinding of this enemy
 	ZoneScoped;
+
+	// L19: TODO 6: Search a path to the player on its own, not only when a key
+	// is pressed, and only once every repathInterval frames
 
 	// Pathfinding testing inputs
 

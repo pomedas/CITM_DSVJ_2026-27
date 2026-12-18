@@ -310,6 +310,12 @@ bool Render::DrawCircle(int x, int y, int radius, Uint8 r, Uint8 g, Uint8 b, Uin
 	return ret;
 }
 
+// L19: TODO 4: True if a rectangle in world coordinates is inside the camera view
+bool Render::IsOnScreenWorldRect(SDL_Rect rect, int marginH, int marginV) const
+{
+	return true;
+}
+
 // L16: Changing the size discards the cached glyphs, so only do it when needed
 void Render::SetFontSize(float size) const
 {

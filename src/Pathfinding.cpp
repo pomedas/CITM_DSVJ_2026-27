@@ -448,3 +448,10 @@ void Pathfinding::PropagateAStar(ASTAR_HEURISTICS heuristic) {
 
     }
 }
+
+// L19: TODO 6: One call to PropagateAStar expands a single tile. This repeats the
+// expansion until ComputePath has filled pathTiles, or the frontier is empty.
+void Pathfinding::ComputeFullPathAStar(ASTAR_HEURISTICS heuristic)
+{
+
+}

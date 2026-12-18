@@ -1,57 +1,44 @@
-# L18 — Profiling (Solution)
+# L19 — Optimization
 
 **Video Game Development (804237 DESVJ) · CITM UPC**
 
-The completed version of `L18_Profiling`. Builds on `L17_SceneManager_Solution`.
-The game is instrumented with Tracy: run the Tracy server and press *Connect* to
-see where each frame goes. **L** still leaks memory on purpose.
+Builds on `L18_Profiling_Solution`. We measured the game; now we make it do less.
+Check `L19_Optimization_Solution` once you're done, or if you get stuck.
+
+This branch runs like L18: the new functions are empty until you write them.
 
 ## The idea
 
-> **Do not guess what is slow. Measure it.**
+> **The cheapest work is the work you do not do.**
 
-A profiler answers one question: *which part of my frame costs the most?* We use
-two tools, and they answer different questions:
+L18 showed where the frame goes. This lecture removes work that nobody sees or
+needs:
 
-| Tool | What it shows | Use it for |
+| Technique | Where | What it saves |
 |---|---|---|
-| **Tracy** | What your code does **over time**: how long each function takes, frame by frame, and the memory allocations you report to it | Slow frames, expensive functions, allocations |
-| **RenderDoc** | What the **GPU holds in one captured frame**: textures, draw calls, buffers | Texture leaks, what is really drawn |
+| **Culling tiles** | `Map` | Only the tiles inside the camera view are drawn |
+| **Culling entities** | `Enemy` | An enemy outside the view is not updated or drawn |
+| **Spreading work over time** | `Enemy` | A path is searched every 30 frames, not every frame |
+| **Limiting a search** | `Pathfinding` | A* gives up after 300 expansions |
 
-A texture that is never unloaded is not a time problem, so Tracy will not show it.
-That is a RenderDoc question.
+Measure before and after each change with Tracy.
 
-## Tracy in this branch
+## The TODOs
 
-- `vcpkg.json` lists `tracy`, pinned in `overrides` to 0.11.1.
-- Debug and Release x64 define `TRACY_ENABLE` and `TRACY_IMPORTS` (vcpkg builds
-  Tracy as a DLL) and add `/Zc:preprocessor`.
-- `src/TracyMemory.cpp` is part of the project.
-
-### The Tracy version
-
-The override makes vcpkg install **Tracy 0.11.1**. The Tracy **server**
-(the profiler window) must be exactly the same version: **0.11.1**. A server of
-another version cannot read what the game sends, so download the 0.11.1 release
-from the Tracy repository, not the latest.
-
-## What each TODO does
-
-| Marker | File | Answer |
+| Marker | File | What to write |
 |---|---|---|
-| `L18: TODO 1` | `Engine.cpp` `Update()` | `ZoneScoped` at the start of the main loop |
-| `L18: TODO 2` | `Engine.cpp` | `ZoneScoped` in `PrepareUpdate()`, `FinishUpdate()`, `PreUpdate()`, `DoUpdate()` and `PostUpdate()` |
-| `L18: TODO 3` | `Map.cpp` `PostUpdate()` | `ZoneScoped` |
-| `L18: TODO 4` | `EntityManager.cpp`, `Player.cpp`, `Enemy.cpp`, `Item.cpp`, `Pathfinding.cpp` | `ZoneScoped` in the entity update and draw, the player, the item, the enemy and its pathfinding, `PropagateAStar()` and `DrawPath()` |
-| `L18: TODO 5` | `PlatformGame.vcxproj` | `TracyMemory.cpp` added to the project |
-
-`src/TracyMemory.cpp` replaces the global `operator new` / `operator delete`, so
-every allocation is reported to Tracy with a call stack 12 levels deep.
+| `L19: TODO 1` | `Map.cpp` `GetCameraPositionInTiles()` | The tile at the top left corner of the camera. Remember the scale, the sign of the camera and the edges of the map |
+| `L19: TODO 2` | `Map.cpp` `GetCameraLimitsInTiles()` | Where to stop drawing, without leaving the map |
+| `L19: TODO 3` | `Map.cpp` `PostUpdate()` | Draw only the tiles in that range |
+| `L19: TODO 4` | `Render.cpp` `IsOnScreenWorldRect()` | Is a rectangle in world coordinates inside the camera view? |
+| `L19: TODO 5` | `Enemy.cpp` `Update()` and `Draw()` | Do nothing for an enemy outside the view |
+| `L19: TODO 6` | `Enemy.h`, `Enemy.cpp` `PerformPathfinding()`, `Pathfinding.cpp` | Declare `repathInterval` and `framesSinceRepath`. Search a full path to the player every `repathInterval` frames, with a limit on the expansions |
 
 ## Keys
 
 | Key | What it does |
 |---|---|
+| **Up** / **Down** | in a level: move the camera, to see what is culled |
 | **Left click** | on **Play**: start. On the map: move the enemy (L13) |
 | **1** | in level 2: go to level 1 |
 | **2** | in level 1: go to level 2 |
@@ -59,25 +46,22 @@ every allocation is reported to Tracy with a call stack 12 levels deep.
 | **F1** | physics debug draw |
 | **L** | in level 1: leak 1 MB of memory |
 | **F5** / **F6** | in a level: save / load the game |
-| **R**, **J**, **K**, **B**, **N**, **M** | the L13 pathfinding keys, unchanged |
+| **R**, **J**, **K**, **B**, **N**, **M** | the L13 pathfinding keys |
 | **Esc** | quit |
 
 ## Build
 
-Open `PlatformGame.sln`, select **x64**, build and run. The first build takes a
-few minutes: vcpkg compiles Tracy.
+Open `PlatformGame.sln`, select **x64**, build and run.
 
-To profile: run the Tracy server (0.11.1), then run the game and press *Connect*.
+To profile: run the Tracy server (**0.11.1**), then run the game and press
+*Connect*.
 
 ## Homework
 
-- Profile a frame in the main menu and in level 1. Which function grows?
-- Press **J**, **K** and **B** on the same map. Which search costs more per frame?
-- Make the map twice as wide in Tiled. Which zone grows, and by how much?
-- Use the allocations view: which part of the game allocates every frame?
-- Press **L** a few times in level 1. Find the leak in Tracy: which line made it?
-
-## Reference
-
-- Tracy Profiler — <https://github.com/wolfpld/tracy>
-- RenderDoc — <https://renderdoc.org>
+- Compare the `Map::PostUpdate` zone before and after culling. Then make the map
+  twice as wide in Tiled. Does it change?
+- Give the enemy check a margin of `-100`. Which enemies freeze, and what stops?
+- A frozen enemy still has a physics body. Disable it with `b2Body_Disable()` and
+  enable it again with `b2Body_Enable()`. What changes?
+- Try 100, 300 and 1000 as the A* limit. Compare the drawn tiles and the time.
+- Try the three heuristics in the automatic search.

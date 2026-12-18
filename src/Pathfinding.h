@@ -35,6 +35,9 @@ public:
 
     // L13: A* Pathfinding methods
     void PropagateAStar(ASTAR_HEURISTICS heuristic);
+
+    // L19: TODO 6: Run A* until the player is reached or the frontier runs out
+    void ComputeFullPathAStar(ASTAR_HEURISTICS heuristic);
     
 public:
 

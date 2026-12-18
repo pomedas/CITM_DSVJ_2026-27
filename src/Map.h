@@ -143,6 +143,12 @@ public:
 	// L11
 	Vector2D WorldToMap(int x, int y) const;
 
+	// L19: TODO 1: Camera position in tile coordinates
+	Vector2D GetCameraPositionInTiles() const;
+
+	// L19: TODO 2: Range of tiles covered by the camera
+	Vector2D GetCameraLimitsInTiles(Vector2D camPosTile);
+
 	// L09: TODO 2: Implement function to the Tileset based on a tile id
 	const TileSet* GetTilesetFromTileId(int gid) const;
 

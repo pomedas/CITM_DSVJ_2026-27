@@ -37,4 +37,6 @@ private:
 	b2Vec2 velocity;
 	AnimationSet anims;
 	std::shared_ptr<Pathfinding> pathfinding;
+
+	// L19: TODO 6: A new path is searched every repathInterval frames
 };

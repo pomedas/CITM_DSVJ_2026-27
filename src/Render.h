@@ -43,6 +43,9 @@ public:
 	// L16: Size of a text, to place it before drawing
 	bool GetTextSize(const char* text, int& w, int& h, float size) const;
 
+	// L19: TODO 4: True if a rectangle in world coordinates is inside the camera view
+	bool IsOnScreenWorldRect(SDL_Rect rect, int marginH = 0, int marginV = 0) const;
+
 	// Set background color
 	void SetBackgroundColor(SDL_Color color);
 

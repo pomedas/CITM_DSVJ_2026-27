@@ -1,5 +1,6 @@
 #include "Engine.h"
 #include "Render.h"
+#include "Window.h"
 #include "Textures.h"
 #include "Map.h"
 #include "Log.h"
@@ -40,6 +41,8 @@ bool Map::PostUpdate()
 
 	if (mapLoaded) {
 
+		// L19: TODO 3: The camera view decides which tiles are drawn
+
 		// L07: TODO 5: Draw every tile in every layer
 		for (const auto& layer : mapData.layers) {
 
@@ -47,6 +50,7 @@ bool Map::PostUpdate()
 			const Properties::Property* property = layer.properties.GetProperty("Draw");
 			if (property != nullptr && property->value == true) { //We only enter if the Draw property is set to true
 
+				// L19: TODO 3: Modify the loops to draw only the tiles that are visible to the camera
 				for (int i = 0; i < mapData.width; i++) {
 					for (int j = 0; j < mapData.height; j++) {
 
@@ -279,6 +283,18 @@ Vector2D Map::WorldToMap(int x, int y) const {
 	ret.setY((float)std::floor((float)y / mapData.tileHeight));
 
 	return ret;
+}
+
+// L19: TODO 1: Camera position in tile coordinates
+Vector2D Map::GetCameraPositionInTiles() const
+{
+	return Vector2D(0, 0);
+}
+
+// L19: TODO 2: Range of tiles covered by the camera
+Vector2D Map::GetCameraLimitsInTiles(Vector2D camPosTile) {
+
+	return Vector2D((float)mapData.width, (float)mapData.height);
 }
 
 // L09: TODO 2: Implement function to the Tileset based on a tile id
