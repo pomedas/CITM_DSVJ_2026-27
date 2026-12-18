@@ -453,5 +453,13 @@ void Pathfinding::PropagateAStar(ASTAR_HEURISTICS heuristic) {
 // expansion until ComputePath has filled pathTiles, or the frontier is empty.
 void Pathfinding::ComputeFullPathAStar(ASTAR_HEURISTICS heuristic)
 {
+    ZoneScoped;
 
+    int maxIterations = 300;
+    int iterations = 0;
+
+    while (!frontierAStar.empty() && pathTiles.empty() && iterations < maxIterations) {
+        PropagateAStar(heuristic);
+        iterations++;
+    }
 }

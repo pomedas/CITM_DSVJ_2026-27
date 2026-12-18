@@ -313,7 +313,36 @@ bool Render::DrawCircle(int x, int y, int radius, Uint8 r, Uint8 g, Uint8 b, Uin
 // L19: TODO 4: True if a rectangle in world coordinates is inside the camera view
 bool Render::IsOnScreenWorldRect(SDL_Rect rect, int marginH, int marginV) const
 {
-	return true;
+	bool result = false;
+	float scale = Engine::GetInstance().window->GetScale();
+
+	// --- 1. Compute camera rectangle in WORLD space ---
+
+	// camera.x and camera.y are render offsets (negative world position),
+	// so we negate them to get the camera position in world coordinates.
+	// The margin expands the camera rectangle to activate objects earlier.
+	float camLeft = -camera.x / scale - marginH;
+	float camTop = -camera.y / scale - marginV;
+
+	// Right and bottom edges of the camera rectangle
+	float camRight = camLeft + camera.w + marginH * 2;
+	float camBottom = camTop + camera.h + marginV * 2;
+
+	// --- 2. Compute object rectangle in WORLD space ---
+
+	float objLeft = rect.x;
+	float objTop = rect.y;
+	float objRight = rect.x + rect.w;
+	float objBottom = rect.y + rect.h;
+
+	// --- 3. Axis-Aligned Bounding Box (AABB) overlap test ---
+
+	result = objRight >= camLeft &&
+			objLeft <= camRight &&
+			objBottom >= camTop &&
+			objTop <= camBottom;
+
+	return result;
 }
 
 // L16: Changing the size discards the cached glyphs, so only do it when needed

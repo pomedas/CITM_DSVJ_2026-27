@@ -42,6 +42,8 @@ bool Map::PostUpdate()
 	if (mapLoaded) {
 
 		// L19: TODO 3: The camera view decides which tiles are drawn
+		Vector2D camPosTile = GetCameraPositionInTiles();
+		Vector2D limits = GetCameraLimitsInTiles(camPosTile);
 
 		// L07: TODO 5: Draw every tile in every layer
 		for (const auto& layer : mapData.layers) {
@@ -51,8 +53,8 @@ bool Map::PostUpdate()
 			if (property != nullptr && property->value == true) { //We only enter if the Draw property is set to true
 
 				// L19: TODO 3: Modify the loops to draw only the tiles that are visible to the camera
-				for (int i = 0; i < mapData.width; i++) {
-					for (int j = 0; j < mapData.height; j++) {
+				for (int i = camPosTile.getX(); i < limits.getX(); i++) {
+					for (int j = camPosTile.getY(); j < limits.getY(); j++) {
 
 						// L07: TODO 9: Get the gid, look up its rect in the tileset, convert
 						// tile coordinates to world coordinates, then draw
@@ -288,13 +290,39 @@ Vector2D Map::WorldToMap(int x, int y) const {
 // L19: TODO 1: Camera position in tile coordinates
 Vector2D Map::GetCameraPositionInTiles() const
 {
-	return Vector2D(0, 0);
+	const SDL_FRect& camera = Engine::GetInstance().render->camera;
+	float scale = Engine::GetInstance().window->GetScale();
+
+	// The camera offset is stored in screen pixels, so it is divided by the
+	// scale to get world pixels, and negated because the camera moves the
+	// world in the opposite direction
+	int camX = (int)(-camera.x / scale);
+	int camY = (int)(-camera.y / scale);
+
+	// clamp the camera position to the map boundaries
+	Vector2D camPosTile = WorldToMap(camX, camY);
+	if (camPosTile.getX() < 0) camPosTile.setX(0);
+	if (camPosTile.getY() < 0) camPosTile.setY(0);
+	if (camPosTile.getX() > mapData.width) camPosTile.setX((float)mapData.width);
+	if (camPosTile.getY() > mapData.height) camPosTile.setY((float)mapData.height);
+
+	return camPosTile;
 }
 
 // L19: TODO 2: Range of tiles covered by the camera
 Vector2D Map::GetCameraLimitsInTiles(Vector2D camPosTile) {
 
-	return Vector2D((float)mapData.width, (float)mapData.height);
+	// Gets the camera size in world space and converts it to map tile coordinates
+	Vector2D camSize = Vector2D(Engine::GetInstance().render->camera.w, Engine::GetInstance().render->camera.h);
+	Vector2D camSizeTile = WorldToMap(camSize.getX(), camSize.getY());
+
+	// Computes the tile range to draw
+	int offset = 2; // Extra tiles to draw outside the camera view, to avoid seeing empty space when moving
+	Vector2D limits = Vector2D(camPosTile.getX() + camSizeTile.getX() + offset, camPosTile.getY() + camSizeTile.getY() + offset);
+	if (limits.getX() > mapData.width) limits.setX(mapData.width);
+	if (limits.getY() > mapData.height) limits.setY(mapData.height);
+
+	return limits;
 }
 
 // L09: TODO 2: Implement function to the Tileset based on a tile id

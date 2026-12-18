@@ -70,6 +70,10 @@ bool Enemy::Update(float dt)
 	position.setY((float)y);
 
 	// L19: TODO 5: An enemy outside the camera view is not updated
+	SDL_Rect rect = { (int)(position.getX() - texW / 2.0f), (int)(position.getY() - texH / 2.0f), texW, texH };
+	if (!Engine::GetInstance().render->IsOnScreenWorldRect(rect)) {
+		return true;
+	}
 
 	// Advance the animation
 	anims.Update(dt);
@@ -82,6 +86,10 @@ bool Enemy::Update(float dt)
 bool Enemy::Draw()
 {
 	// L19: TODO 5: An enemy outside the camera view is not drawn
+	SDL_Rect rect = { (int)(position.getX() - texW / 2.0f), (int)(position.getY() - texH / 2.0f), texW, texH };
+	if (!Engine::GetInstance().render->IsOnScreenWorldRect(rect)) {
+		return true;
+	}
 
 	SDL_Rect currentFrame = anims.GetCurrentFrame();
 	Engine::GetInstance().render->DrawTexture(texture, (int)position.getX() - texW / 2, (int)position.getY() - texH / 2, &currentFrame);
@@ -98,6 +106,14 @@ void Enemy::PerformPathfinding() {
 
 	// L19: TODO 6: Search a path to the player on its own, not only when a key
 	// is pressed, and only once every repathInterval frames
+	framesSinceRepath++;
+	if (framesSinceRepath >= repathInterval) {
+		framesSinceRepath = 0;
+
+		Vector2D tilePos = Engine::GetInstance().map->WorldToMap((int)position.getX(), (int)position.getY());
+		pathfinding->ResetPath(tilePos);
+		pathfinding->ComputeFullPathAStar(ASTAR_HEURISTICS::SQUARED);
+	}
 
 	// Pathfinding testing inputs
 

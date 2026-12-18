@@ -39,4 +39,6 @@ private:
 	std::shared_ptr<Pathfinding> pathfinding;
 
 	// L19: TODO 6: A new path is searched every repathInterval frames
+	int repathInterval = 30;
+	int framesSinceRepath = 0;
 };
